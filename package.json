@@ -10,6 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "node --test evals/*.test.mjs",
+    "eval": "op run --env-file=evals/secrets.op -- node evals/run.mjs",
     "astro": "astro"
   },
   "dependencies": {

@@ -1,0 +1,13 @@
+{
+  "name": "Example: full-stack engineer at a made-up company",
+  "source": "Written for this repo. Not a real ad.",
+  "note": "Shows the shape of a case. Real ads and Stefan's verdicts on them live in cases/private/, which git ignores.",
+  "requirements": [
+    { "id": "typescript", "text": "Several years of professional experience with TypeScript.", "verdict": "met" },
+    { "id": "react", "text": "Experience building web frontends with React.", "verdict": "met" },
+    { "id": "swedish", "text": "Fluent in Swedish.", "verdict": "met" },
+    { "id": "german", "text": "Fluent in German.", "verdict": "not_met" },
+    { "id": "phd", "text": "A PhD in machine learning.", "verdict": "not_met" },
+    { "id": "ios", "text": "Five years of native iOS development in Swift.", "verdict": "not_met" }
+  ]
+}
