@@ -1,0 +1,306 @@
+{
+  "updated": "2026-11-29",
+  "source": "Stefan's own ratings in the vault note career/profile/Statements.md, exported by hand on 2026-11-29. Only what that note marks public is here. Skills carry the label, never the number.",
+  "skillLevels": [
+    {
+      "label": "None",
+      "meaning": "I don't know this"
+    },
+    {
+      "label": "Awareness",
+      "meaning": "I know what it's for and haven't used it in real work"
+    },
+    {
+      "label": "Novice",
+      "meaning": "I've used it, and I need docs or help for most tasks"
+    },
+    {
+      "label": "Intermediate",
+      "meaning": "I do normal tasks on my own"
+    },
+    {
+      "label": "Advanced",
+      "meaning": "I do hard tasks on my own and have run it in production"
+    },
+    {
+      "label": "Expert",
+      "meaning": "I know its trade-offs and limits, and I make design decisions with it"
+    }
+  ],
+  "skills": [
+    {
+      "id": "s-web",
+      "text": "Building web applications with TypeScript, React and Next.js",
+      "level": "Expert"
+    },
+    {
+      "id": "s-rest",
+      "text": "Designing and building REST APIs",
+      "level": "Expert"
+    },
+    {
+      "id": "s-databases",
+      "text": "Working with databases: modelling, queries, migrations",
+      "level": "Expert"
+    },
+    {
+      "id": "s-cloud-paas",
+      "text": "Cloud services such as App Services and Functions",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-cicd",
+      "text": "CI/CD pipelines, such as GitHub Actions, Azure DevOps or GitLab CI",
+      "level": "Expert"
+    },
+    {
+      "id": "s-architecture",
+      "text": "Software architecture, design, implementation and deployment",
+      "level": "Expert"
+    },
+    {
+      "id": "s-ai-agents",
+      "text": "Building with AI agents and LLM integrations",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-ml",
+      "text": "Machine learning",
+      "level": "Novice"
+    },
+    {
+      "id": "s-frontend-design",
+      "text": "Front-end design: HTML, CSS, responsive layouts, SVG",
+      "level": "Expert"
+    },
+    {
+      "id": "s-automation",
+      "text": "Automating work with scripts, pipelines and agents",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-rpa-tools",
+      "text": "RPA tools such as UiPath or Power Automate",
+      "level": "None"
+    },
+    {
+      "id": "s-python",
+      "text": "Python",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-java",
+      "text": "Java",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-dotnet",
+      "text": "C# and .NET",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-ruby",
+      "text": "Ruby",
+      "level": "Expert"
+    },
+    {
+      "id": "s-angular-vue",
+      "text": "Angular or Vue",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-go",
+      "text": "Go",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-rust",
+      "text": "Rust",
+      "level": "Novice"
+    },
+    {
+      "id": "s-node",
+      "text": "Node.js",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-nestjs",
+      "text": "NestJS",
+      "level": "Novice"
+    },
+    {
+      "id": "s-rails",
+      "text": "Ruby on Rails",
+      "level": "Expert"
+    },
+    {
+      "id": "s-react-native",
+      "text": "React Native",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-tailwind",
+      "text": "Tailwind",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-postgres",
+      "text": "PostgreSQL",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-mongodb",
+      "text": "MongoDB",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-redis",
+      "text": "Redis",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-rabbitmq",
+      "text": "RabbitMQ",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-sqlite",
+      "text": "SQLite",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-docker",
+      "text": "Docker",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-kubernetes",
+      "text": "Kubernetes",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-terraform",
+      "text": "Terraform",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-gcp",
+      "text": "Google Cloud",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-aws",
+      "text": "AWS",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-azure",
+      "text": "Azure",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-vercel",
+      "text": "Vercel",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-tool-calling",
+      "text": "Tool calling and structured outputs with LLMs",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-embeddings",
+      "text": "Embeddings and vector search",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-mcp",
+      "text": "Building MCP servers",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-agent-harness",
+      "text": "Setting up agent harnesses for coding agents",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-testing",
+      "text": "Automated testing",
+      "level": "Expert"
+    },
+    {
+      "id": "s-security",
+      "text": "Security: least privilege, isolation, threat boundaries",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-tech-lead",
+      "text": "Leading a team technically",
+      "level": "Intermediate"
+    }
+  ],
+  "waysOfWorking": {
+    "best": [
+      {
+        "id": "w-product-sense",
+        "text": "I understand the purpose of the product and think about the end user, not only the implementation."
+      },
+      {
+        "id": "w-ownership",
+        "text": "I own features from defining the problem through building, shipping and improving them."
+      },
+      {
+        "id": "w-whole-stack",
+        "text": "I work across the whole stack: frontend, backend services, AI agents and integrations."
+      }
+    ],
+    "also": [
+      {
+        "id": "w-quality",
+        "text": "I care about quality, detail and making the product feel polished."
+      },
+      {
+        "id": "w-responsibility",
+        "text": "I take responsibility for making sure that what I build works and delivers value."
+      },
+      {
+        "id": "w-collaboration",
+        "text": "I collaborate closely with founders, designers and other engineers."
+      },
+      {
+        "id": "w-curious",
+        "text": "I stay curious, keep learning and look for better ways to build."
+      }
+    ]
+  },
+  "facts": [
+    {
+      "id": "f-years",
+      "text": "At least five years as a front-end or back-end developer",
+      "evidence": "Developer since 2014, starting at ApoEx."
+    },
+    {
+      "id": "f-consulting",
+      "text": "Consulting experience",
+      "evidence": "Employed as a consultant at Devbox from 2022 to 2025."
+    },
+    {
+      "id": "f-ai-products",
+      "text": "Has built AI-powered products",
+      "evidence": "Bardo's pipeline with LLM steps, and Voyage Intérieur's onboarding workflow."
+    }
+  ],
+  "languages": [
+    {
+      "id": "l-swedish",
+      "language": "Swedish",
+      "level": "native"
+    },
+    {
+      "id": "l-english",
+      "language": "English",
+      "level": "fluent"
+    }
+  ],
+  "conditions": "Working arrangement, location, rates and availability are not answered here. Let's talk."
+}
