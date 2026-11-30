@@ -1,7 +1,8 @@
 // How much do results change when nothing else does? Runs each model step
 // several times on one ad and reports what differed.
 //
-//   pnpm fit:stability [runs]     uses the most recent ad in fit/logs/
+//   pnpm fit:stability [runs] [word]     uses the most recent ad in fit/logs/,
+//                                         or the most recent one containing `word`
 import { readdirSync, readFileSync } from 'node:fs';
 import { createClient } from '../evals/fit-check.mjs';
 import { fitScore } from './lib.mjs';
@@ -10,10 +11,11 @@ import { extractRequirements, checkRequirements } from './fit.mjs';
 import { gapKey } from './gaps.mjs';
 
 const RUNS = Number(process.argv[2] ?? 5);
+const WORD = process.argv[3];
 const LOGS = new URL('./logs/', import.meta.url);
 const logged = readdirSync(LOGS).filter((name) => name.endsWith('.jsonl')).sort()
   .flatMap((name) => readFileSync(new URL(name, LOGS), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)))
-  .filter((run) => run.debug?.ad);
+  .filter((run) => run.debug?.ad && (!WORD || run.debug.ad.includes(WORD)));
 if (logged.length === 0) throw new Error('no logged ad in fit/logs/: run a fit check first');
 const ad = logged.at(-1).debug.ad;
 
@@ -28,7 +30,9 @@ for (let run = 0; run < RUNS; run += 1) {
   const { requirements } = await extractRequirements(ad, extractClient);
   lists.push(requirements);
   const kinds = requirements.reduce((count, item) => ({ ...count, [item.kind]: (count[item.kind] ?? 0) + 1 }), {});
-  console.log(`run ${run + 1}: ${requirements.length} requirements, ${requirements.filter((item) => item.bonus).length} nice-to-haves ${JSON.stringify(kinds)}`);
+  const bundled = requirements.filter((item) => item.kind === 'way_of_working' && /,| and | och /i.test(item.text));
+  console.log(`run ${run + 1}: ${requirements.length} requirements, ${requirements.filter((item) => item.bonus).length} nice-to-haves ${JSON.stringify(kinds)}`
+    + (bundled.length ? ` · BUNDLED: ${bundled.map((item) => `"${item.text}"`).join(', ')}` : ' · no bundled ways of working'));
 }
 const seenIn = new Map();
 for (const list of lists) for (const key of new Set(list.map((item) => gapKey(item.text)))) seenIn.set(key, (seenIn.get(key) ?? 0) + 1);
