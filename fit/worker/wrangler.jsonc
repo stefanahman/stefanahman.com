@@ -4,6 +4,8 @@
   "main": "index.mjs",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  // The page at stefanahman.com/fit calls this path on its own domain.
+  "routes": [{ "pattern": "stefanahman.com/api/fit*", "zone_name": "stefanahman.com" }],
   "observability": { "enabled": true },
 
   // Not secrets. The provider's key is a Worker secret, GROQ_API_KEY, set with

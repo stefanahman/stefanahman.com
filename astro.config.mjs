@@ -4,7 +4,10 @@ import mdx from '@astrojs/mdx';
 
 export default defineConfig({
   site: 'https://stefanahman.com',
-  integrations: [sitemap(), mdx()],
+  // /fit is unlisted: public by link, and left out of the sitemap.
+  integrations: [sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/fit') }), mdx()],
+  // In `pnpm dev`, the fit check's API is the local prototype server (`pnpm fit`).
+  vite: { server: { proxy: { '/api/fit': 'http://127.0.0.1:8787' } } },
   markdown: {
     shikiConfig: {
       theme: 'github-dark-dimmed',
