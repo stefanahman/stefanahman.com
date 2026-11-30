@@ -29,25 +29,43 @@ export function createClient({
   return {
     model,
     async chat(messages) {
+      let waited = 0;
       for (let attempt = 0; ; attempt += 1) {
         const response = await fetch(`${baseUrl}/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({ model, messages, temperature: 0, response_format: { type: 'json_object' } }),
+          body: JSON.stringify({
+            model,
+            messages,
+            temperature: 0,
+            response_format: { type: 'json_object' },
+            // The gpt-oss models think before they answer, and that thinking counts
+            // as output. Left at the default it sometimes used the whole answer,
+            // which the provider reports as invalid JSON.
+            ...(model.includes('gpt-oss') ? { reasoning_effort: process.env.EVAL_REASONING ?? 'low' } : {}),
+          }),
         });
 
         if (response.status === 429 && attempt < 3) {
           const wait = Number(response.headers.get('retry-after') ?? 10);
+          waited += wait + 1;
           await new Promise((resolve) => setTimeout(resolve, (wait + 1) * 1000));
           continue;
         }
-        if (!response.ok) throw new Error(`${response.status} from the provider: ${(await response.text()).slice(0, 300)}`);
+        if (!response.ok) {
+          const detail = (await response.text()).slice(0, 300);
+          // The provider sometimes fails to produce valid JSON. Asking again usually works.
+          if (response.status === 400 && detail.includes('json_validate_failed') && attempt < 2) continue;
+          throw new Error(`${response.status} from the provider: ${detail}`);
+        }
 
         const body = await response.json();
         return {
           text: body.choices?.[0]?.message?.content ?? '',
           usage: body.usage ?? {},
           retries: attempt,
+          // Seconds spent waiting because the provider answered 429.
+          waited,
         };
       }
     },
