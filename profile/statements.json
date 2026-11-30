@@ -237,21 +237,54 @@
       "id": "s-tech-lead",
       "text": "Leading a team technically",
       "level": "Intermediate"
+    },
+    {
+      "id": "s-aws-serverless",
+      "text": "AWS serverless, such as Lambda and SQS",
+      "level": "Novice"
+    },
+    {
+      "id": "s-bi-tools",
+      "text": "BI tools, such as AWS Athena, Quicksight or BigQuery",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-messaging",
+      "text": "Messaging services: SMS, email and push",
+      "level": "Advanced"
+    },
+    {
+      "id": "s-eval-design",
+      "text": "Designing evaluations for AI systems",
+      "level": "Novice"
+    },
+    {
+      "id": "s-model-behaviour",
+      "text": "Reasoning about model behaviour in complex workflows",
+      "level": "Intermediate"
+    },
+    {
+      "id": "s-backend-heavy",
+      "text": "Backend-heavy full-stack work",
+      "level": "Expert"
     }
   ],
   "waysOfWorking": {
     "best": [
       {
         "id": "w-product-sense",
-        "text": "I understand the purpose of the product and think about the end user, not only the implementation."
+        "text": "I have a good sense for product interfaces and user experience.",
+        "about": "I understand the purpose of the product and think about the end user, not only the implementation"
       },
       {
         "id": "w-ownership",
-        "text": "I own features from defining the problem through building, shipping and improving them."
+        "text": "I love taking something from an idea or a sketch to a deploy in production, and then following up on how it's used and maintained.",
+        "about": "I own features from defining the problem through building, shipping and improving them"
       },
       {
         "id": "w-whole-stack",
-        "text": "I work across the whole stack: frontend, backend services, AI agents and integrations."
+        "text": "Knowing what happens in the database when someone presses a button or calls an agent is part of how I work.",
+        "about": "I work across the whole stack: frontend, backend services, AI agents and integrations"
       },
       {
         "id": "w-communication",
@@ -267,19 +300,23 @@
     "also": [
       {
         "id": "w-quality",
-        "text": "I care about quality, detail and making the product feel polished."
+        "text": "I pay attention to details, and I choose quality whenever there's time for it.",
+        "about": "I care about quality, detail and making the product feel polished"
       },
       {
         "id": "w-responsibility",
-        "text": "I take responsibility for making sure that what I build works and delivers value."
+        "text": "I live by my commitments and own what I promise.",
+        "about": "I take responsibility for making sure that what I build works and delivers value"
       },
       {
         "id": "w-collaboration",
-        "text": "I collaborate closely with founders, designers and other engineers."
+        "text": "I love the variety of roles, and how their perspectives make the solution stronger.",
+        "about": "I collaborate closely with founders, designers and other engineers"
       },
       {
         "id": "w-curious",
-        "text": "I stay curious, keep learning and look for better ways to build."
+        "text": "Curiosity is something I've always had. My favourite method is trial and error.",
+        "about": "I stay curious, keep learning and look for better ways to build"
       },
       {
         "id": "w-directness",
@@ -313,6 +350,16 @@
       "id": "f-ai-products",
       "text": "Has built AI-powered products",
       "evidence": "Bardo's pipeline with LLM steps, and Voyage Intérieur's onboarding workflow."
+    },
+    {
+      "id": "f-b2c",
+      "text": "Has worked at a consumer-facing (B2C) company",
+      "evidence": "Savant, a food and beverage mobile app platform, 2022 to 2024."
+    },
+    {
+      "id": "f-technical-founder",
+      "text": "Has been a technical founder",
+      "evidence": "Co-founder of Voyage Intérieur and of Norrbrunn, where I build the products."
     }
   ],
   "languages": [
