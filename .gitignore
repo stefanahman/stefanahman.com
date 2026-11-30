@@ -12,3 +12,6 @@ evals/cases/private/
 
 # 1Password references for `pnpm eval`. No secret values, but the vault layout stays private.
 evals/secrets.op
+
+# Debug logs of local fit checks. They hold the pasted ads.
+fit/logs/
