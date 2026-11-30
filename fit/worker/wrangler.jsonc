@@ -1,0 +1,28 @@
+{
+  // The fit check's public gateway. Deploy with `pnpm worker:deploy`.
+  "name": "stefanahman-fit",
+  "main": "index.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // The page at stefanahman.com/fit calls this path on its own domain.
+  "routes": [{ "pattern": "stefanahman.com/api/fit*", "zone_name": "stefanahman.com" }],
+  "observability": { "enabled": true },
+
+  // Not secrets. The provider's key is a Worker secret, GROQ_API_KEY, set with
+  // `wrangler secret put` and never written in this repo.
+  "vars": {
+    "MODEL_BASE_URL": "https://api.groq.com/openai/v1",
+    "CHECK_MODEL": "openai/gpt-oss-120b",
+    "EXTRACT_MODEL": "openai/gpt-oss-20b"
+  },
+
+  // Saved ads and results (90 days), the unmet requirements, and the day's count.
+  "kv_namespaces": [{ "binding": "FIT_LOG", "id": "42df86316edc462e98c00202f5f7b7b7" }],
+
+  // Counted per Cloudflare location and approximate: good enough at this
+  // traffic, and the Worker also turns a provider 429 into "try again".
+  "ratelimits": [
+    { "name": "PER_VISITOR", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } },
+    { "name": "EVERYONE", "namespace_id": "1002", "simple": { "limit": 1, "period": 60 } }
+  ]
+}

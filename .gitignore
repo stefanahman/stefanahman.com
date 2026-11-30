@@ -6,3 +6,16 @@ dist/
 .env.local
 .vercel/
 .newsletter/
+
+# Real ads and Stefan's verdicts on them: not for a public repo.
+evals/cases/private/
+
+# 1Password references for `pnpm eval`. No secret values, but the vault layout stays private.
+evals/secrets.op
+
+# Debug logs of local fit checks. They hold the pasted ads.
+fit/logs/
+
+# 1Password reference for the Cloudflare deploy token. No secret value in it.
+fit/worker/secrets.op
+.wrangler/

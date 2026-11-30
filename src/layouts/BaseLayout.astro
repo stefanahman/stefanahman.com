@@ -16,6 +16,8 @@ interface Props {
   tags?: string[];
   breadcrumbs?: Crumb[];
   image?: string;
+  // An unlisted page: reachable by link, and search engines are asked to leave it out.
+  noindex?: boolean;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   tags = [],
   breadcrumbs = [],
   image = '/og-default.png',
+  noindex = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
@@ -116,6 +119,7 @@ const articleJsonLd =
     <link rel="describedby" href="/llms.txt" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="author" content={SITE_AUTHOR} />
 
     <meta property="og:site_name" content={SITE_TITLE} />

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Fit check · prototype</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ground: #f7f5f0; --ink: #1d241c; --soft: #5a6357; --line: #d9d5ca; --card: #fffdf8;
+        --met: #2f6b3a; --partly: #8a6410; --not: #9a3a2e; --quiet: #5a6357;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --ground: #2d352b; --ink: #e3e7df; --soft: #a3aaa0; --line: #46513f; --card: #353e32;
+                --met: #8fce9b; --partly: #e2c074; --not: #f0a093; --quiet: #a3aaa0; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 2rem 1rem 4rem; background: var(--ground); color: var(--ink);
+             font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 44rem; margin: 0 auto; }
+      h1 { font: 600 1.6rem/1.2 Georgia, "Times New Roman", serif; margin: 0 0 .25rem; }
+      h2 { font: 600 1.05rem/1.3 Georgia, "Times New Roman", serif; margin: 2rem 0 .5rem; }
+      p { margin: .5rem 0; }
+      .soft { color: var(--soft); font-size: .9rem; }
+      textarea { width: 100%; min-height: 12rem; padding: .75rem; border: 1px solid var(--line); border-radius: 6px;
+                 background: var(--card); color: var(--ink); font: inherit; resize: vertical; }
+      button { margin-top: .75rem; padding: .6rem 1.1rem; border: 0; border-radius: 6px; background: var(--ink);
+               color: var(--ground); font: inherit; font-weight: 600; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: progress; }
+      .score { font: 600 1.25rem/1.3 Georgia, serif; margin: 1.5rem 0 .25rem; }
+      ul { list-style: none; padding: 0; margin: 0; }
+      li { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .7rem .85rem; margin-bottom: .5rem; }
+      .row { display: flex; gap: .75rem; align-items: baseline; }
+      .tag { flex: 0 0 6.2rem; font-size: .8rem; font-weight: 700; }
+      .met { color: var(--met); } .partly { color: var(--partly); } .not_met { color: var(--not); }
+      .in_his_words, .not_stated, .lets_talk { color: var(--quiet); }
+      .req { flex: 1; min-width: 0; }
+      blockquote { margin: .4rem 0 0 6.95rem; padding-left: .7rem; border-left: 2px solid var(--line); color: var(--soft); font-size: .9rem; }
+      .note { margin: .3rem 0 0 6.95rem; color: var(--soft); font-size: .85rem; }
+      .error { color: var(--not); font-weight: 600; }
+      .members { margin: .5rem 0 0; padding-top: .5rem; border-top: 1px solid var(--line); }
+      .members .row { margin-top: .35rem; font-size: .93rem; }
+      @media (max-width: 480px) { .row { display: block; } blockquote, .note { margin-left: 0; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Does Stefan fit this role?</h1>
+      <p class="soft">A prototype that runs on this computer only. Paste a job ad. A machine reads it and checks each requirement against Stefan's public profile. It speaks about Stefan, never as him.</p>
+
+      <form id="form">
+        <label class="soft" for="ad">The job ad, as text</label>
+        <textarea id="ad" required minlength="40" maxlength="12000" placeholder="Paste the ad here"></textarea>
+        <p class="soft">Your text is sent to an outside model provider, Groq, to be read. Don't paste anything private. The ad and the result are saved, so Stefan can see what his profile is missing.</p>
+        <button id="go" type="submit">Check the fit</button>
+        <span id="status" class="soft" role="status"></span>
+      </form>
+
+      <section id="out" hidden>
+        <p class="score" id="score"></p>
+        <p class="soft" id="run"></p>
+        <div id="groups"></div>
+      </section>
+    </main>
+
+    <script>
+      const LABEL = { met: 'Met', partly: 'Partly', not_met: 'Not shown', in_his_words: 'In his words', not_stated: 'Not stated', lets_talk: "Let's talk" };
+      const GROUPS = [
+        ['Skills, facts and languages', (r) => !r.bonus && ['met', 'partly', 'not_met'].includes(r.outcome), 'Each verdict rests on a line in the profile, shown under it. Skill lines carry Stefan\'s own rating.'],
+        ['Nice to have', (r) => r.bonus && ['met', 'partly', 'not_met'].includes(r.outcome), 'The ad lists these as a plus. They are counted apart from the score.'],
+        ['Ways of working', (r) => ['in_his_words', 'not_stated'].includes(r.outcome), 'These are not scored. Where Stefan has written about it, his sentence is quoted. "Not stated" means his profile has no sentence on it, so ask him.'],
+        ['Conditions', (r) => r.outcome === 'lets_talk', ''],
+      ];
+      const el = (tag, cls, text) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; };
+
+      document.getElementById('form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = document.getElementById('go');
+        const status = document.getElementById('status');
+        const out = document.getElementById('out');
+        button.disabled = true; out.hidden = true; status.className = 'soft'; status.textContent = ' Reading the ad…';
+        try {
+          const response = await fetch('/api/fit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: document.getElementById('ad').value }) });
+          const data = await response.json();
+          if (data.error) { status.className = 'error'; status.textContent = ' ' + data.error; return; }
+          status.textContent = '';
+          render(data);
+        } catch {
+          status.className = 'error'; status.textContent = ' The fit check could not be reached.';
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      function render(data) {
+        const s = data.score;
+        document.getElementById('score').textContent = s.of === 0
+          ? 'Nothing in this ad could be checked against the profile.'
+          : `${s.met} of ${s.of} requirements met` + (s.partly ? `, ${s.partly} partly` : '') + (s.not_met ? `, ${s.not_met} not shown` : '')
+            + (s.bonus.of ? ` · ${s.bonus.met} of ${s.bonus.of} nice-to-haves` : '');
+        document.getElementById('run').textContent = `Counted by code, not by the model. ${data.run.seconds} s · ${data.run.tokens} tokens · ${data.run.models.join(' and ')}`
+          + (data.run.waitedSeconds ? ` · waited ${data.run.waitedSeconds} s for the provider's rate limit` : '')
+          + (data.adWasCut ? ' · the ad was long, so only its first part was read' : '');
+
+        const groups = document.getElementById('groups');
+        groups.replaceChildren();
+        for (const [title, belongs, hint] of GROUPS) {
+          const items = data.results.filter(belongs);
+          if (items.length === 0) continue;
+          groups.append(el('h2', '', title));
+          if (title === 'Conditions') groups.append(el('p', 'soft', data.conditions));
+          else if (hint) groups.append(el('p', 'soft', hint));
+          const list = el('ul');
+          const RANK = ['met', 'partly', 'not_met'];
+          const body = (item, into) => {
+            for (const quote of item.quotes) into.append(el('blockquote', '', quote));
+            if (item.outcome === 'partly' && item.note) into.append(el('p', 'note', 'What is missing, as the model read it: ' + item.note));
+          };
+          const row = (item, outcome = item.outcome, text = item.text) => {
+            const node = el('div', 'row');
+            node.append(el('span', 'tag ' + outcome, LABEL[outcome]), el('span', 'req', text));
+            return node;
+          };
+          const seen = new Set();
+          for (const item of items) {
+            if (item.anyOf && seen.has(item.anyOf)) continue;
+            const li = el('li');
+            if (item.anyOf) {
+              // Alternatives the ad accepts any one of: one card, judged by its best member.
+              seen.add(item.anyOf);
+              const members = items.filter((other) => other.anyOf === item.anyOf);
+              const best = RANK.find((outcome) => members.some((member) => member.outcome === outcome)) ?? item.outcome;
+              li.append(row(item, best, 'Any one of these ' + members.length));
+              const inner = el('div', 'members');
+              for (const member of members) { inner.append(row(member)); body(member, inner); }
+              li.append(inner);
+            } else {
+              li.append(row(item));
+              body(item, li);
+            }
+            list.append(li);
+          }
+          groups.append(list);
+        }
+        document.getElementById('out').hidden = false;
+      }
+    </script>
+  </body>
+</html>
