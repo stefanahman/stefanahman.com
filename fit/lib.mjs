@@ -1,14 +1,13 @@
-// The parts of the fit check that are plain code. No model is called here,
-// so every rule in this file is covered by `pnpm test`.
-import { readFileSync } from 'node:fs';
-import { settle } from '../evals/lib.mjs';
+// The parts of the fit check that are plain code. No model, no files, no Node
+// APIs: this module runs the same in Node and in a Cloudflare Worker, and every
+// rule in it is covered by `pnpm test`.
+import { settle } from '../evals/rules.mjs';
 
 export const KINDS = ['skill', 'fact', 'language', 'way_of_working', 'condition'];
 export const MAX_AD_CHARS = 12000;
 export const MAX_REQUIREMENTS = 24;
 
 const JUDGED = ['met', 'partly', 'not_met'];
-const read = (name) => JSON.parse(readFileSync(new URL(`../profile/${name}`, import.meta.url), 'utf8'));
 
 /**
  * Everything a verdict may rest on, as one list of lines with ids: the CV
@@ -18,7 +17,7 @@ const read = (name) => JSON.parse(readFileSync(new URL(`../profile/${name}`, imp
  * `text` is what the model reads, kept short. `display` is what the page
  * shows under a verdict, where a skill's rating is spelled out.
  */
-export function loadEvidence(profile = read('profile.json'), statements = read('statements.json')) {
+export function loadEvidence(profile, statements) {
   const meaning = new Map(statements.skillLevels.map((level) => [level.label, level.meaning]));
   const lines = [
     ...profile.lines.map((line) => ({ id: line.id, group: 'cv', text: line.text })),

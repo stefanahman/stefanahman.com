@@ -1,7 +1,10 @@
 // The part of the fit check that calls a model: one question per requirement,
 // answered only from the profile. Written against the chat API shape most
 // providers share, so the provider is the base URL and the model name.
-import { profileAsText, settle } from './lib.mjs';
+import { profileAsText, settle } from './rules.mjs';
+
+// A Cloudflare Worker has no `process`. There, every setting is passed in.
+const nodeEnv = globalThis.process?.env ?? {};
 
 const SYSTEM = `You check one requirement from a job ad against a person's profile.
 
@@ -20,9 +23,12 @@ Answer with one JSON object and nothing else:
 - Evidence holds line ids exactly as written, at most three, the strongest first.`;
 
 export function createClient({
-  apiKey = process.env.GROQ_API_KEY,
-  baseUrl = process.env.EVAL_BASE_URL ?? 'https://api.groq.com/openai/v1',
-  model = process.env.EVAL_MODEL ?? 'openai/gpt-oss-120b',
+  apiKey = nodeEnv.GROQ_API_KEY,
+  baseUrl = nodeEnv.EVAL_BASE_URL ?? 'https://api.groq.com/openai/v1',
+  model = nodeEnv.EVAL_MODEL ?? 'openai/gpt-oss-120b',
+  // How many times to wait and ask again after a 429. A public gateway passes 0
+  // and tells the visitor to come back, so no request hangs.
+  maxWaits = 3,
 } = {}) {
   if (!apiKey) throw new Error('GROQ_API_KEY is not set. `pnpm eval` reads it through 1Password from evals/secrets.op.');
 
@@ -42,11 +48,11 @@ export function createClient({
             // The gpt-oss models think before they answer, and that thinking counts
             // as output. Left at the default it sometimes used the whole answer,
             // which the provider reports as invalid JSON.
-            ...(model.includes('gpt-oss') ? { reasoning_effort: process.env.EVAL_REASONING ?? 'low' } : {}),
+            ...(model.includes('gpt-oss') ? { reasoning_effort: nodeEnv.EVAL_REASONING ?? 'low' } : {}),
           }),
         });
 
-        if (response.status === 429 && attempt < 3) {
+        if (response.status === 429 && attempt < maxWaits) {
           const wait = Number(response.headers.get('retry-after') ?? 10);
           waited += wait + 1;
           await new Promise((resolve) => setTimeout(resolve, (wait + 1) * 1000));
@@ -56,7 +62,7 @@ export function createClient({
           const detail = (await response.text()).slice(0, 300);
           // The provider sometimes fails to produce valid JSON. Asking again usually works.
           if (response.status === 400 && detail.includes('json_validate_failed') && attempt < 2) continue;
-          throw new Error(`${response.status} from the provider: ${detail}`);
+          throw Object.assign(new Error(`${response.status} from the provider: ${detail}`), { status: response.status });
         }
 
         const body = await response.json();

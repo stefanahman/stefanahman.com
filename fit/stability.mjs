@@ -4,7 +4,8 @@
 //   pnpm fit:stability [runs]     uses the most recent ad in fit/logs/
 import { readdirSync, readFileSync } from 'node:fs';
 import { createClient } from '../evals/fit-check.mjs';
-import { loadEvidence, fitScore } from './lib.mjs';
+import { fitScore } from './lib.mjs';
+import { loadEvidenceFromDisk } from './load.mjs';
 import { extractRequirements, checkRequirements } from './fit.mjs';
 import { gapKey } from './gaps.mjs';
 
@@ -18,7 +19,7 @@ const ad = logged.at(-1).debug.ad;
 
 const checkClient = createClient();
 const extractClient = createClient({ model: process.env.EXTRACT_MODEL ?? 'openai/gpt-oss-20b' });
-const evidence = loadEvidence();
+const evidence = loadEvidenceFromDisk();
 console.log(`ad of ${ad.length} characters · ${RUNS} runs per step\n`);
 
 console.log(`## Reading the ad (${extractClient.model})`);

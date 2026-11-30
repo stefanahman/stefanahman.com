@@ -8,16 +8,17 @@
 import { createServer } from 'node:http';
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createClient } from '../evals/fit-check.mjs';
-import { loadEvidence, createBudget, MAX_AD_CHARS } from './lib.mjs';
+import { createBudget, MAX_AD_CHARS } from './lib.mjs';
+import { loadEvidenceFromDisk } from './load.mjs';
 import { runFit } from './fit.mjs';
-import { gapRecords } from './gaps.mjs';
+import { gapRecords, adFingerprint } from './gaps.mjs';
 
 const PORT = Number(process.env.FIT_PORT ?? 8787);
 const client = createClient();
 // The provider counts rate limits per model, so reading the ad with a second
 // model keeps that step off the checking model's budget.
 const extractClient = createClient({ model: process.env.EXTRACT_MODEL ?? 'openai/gpt-oss-20b' });
-const evidence = loadEvidence();
+const evidence = loadEvidenceFromDisk();
 const LOGS = new URL('./logs/', import.meta.url);
 mkdirSync(LOGS, { recursive: true });
 let busy = false;
@@ -66,7 +67,7 @@ function log(result) {
   }
   appendFileSync(new URL(`${now.toISOString().slice(0, 10)}.jsonl`, LOGS), `${JSON.stringify({ at: now.toISOString(), ...shown, debug })}\n`);
   // The feedback loop: what the profile could not show, without the ad.
-  const gaps = gapRecords(shown, now.toISOString(), debug.ad ?? '');
+  const gaps = gapRecords(shown, now.toISOString(), adFingerprint(debug.ad ?? ''));
   if (gaps.length > 0) appendFileSync(new URL('gaps.jsonl', LOGS), gaps.map((gap) => JSON.stringify(gap)).join('\n') + '\n');
 }
 

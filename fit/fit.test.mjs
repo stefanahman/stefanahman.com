@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadEvidence, evidenceAsText, prepareAd, cleanRequirements, settleRequirement, groupOutcome, fitScore, createBudget, MAX_AD_CHARS, MAX_REQUIREMENTS } from './lib.mjs';
+import { evidenceAsText, prepareAd, cleanRequirements, settleRequirement, groupOutcome, fitScore, createBudget, MAX_AD_CHARS, MAX_REQUIREMENTS } from './lib.mjs';
+import { loadEvidenceFromDisk } from './load.mjs';
 import { runFit } from './fit.mjs';
 import { gapKey, gapRecords, adFingerprint, collectGaps, gapsAsMarkdown } from './gaps.mjs';
 
-const evidence = loadEvidence();
+const evidence = loadEvidenceFromDisk();
 const req = (kind, text = 'x') => ({ id: 'r1', text, kind });
 
 test('every evidence line has a unique id', () => {
@@ -172,7 +173,7 @@ test('the same gap worded two ways is one gap', () => {
 
 test('a gap record holds the requirement and never the ad', () => {
   const result = { results: [{ outcome: 'not_met', text: 'Payment systems', kind: 'skill', bonus: true, note: '' }, { outcome: 'met', text: 'Python', kind: 'skill' }] };
-  const records = gapRecords(result, '2026-11-30T10:00:00Z', 'We are Acme and we pay well');
+  const records = gapRecords(result, '2026-11-30T10:00:00Z', adFingerprint('We are Acme and we pay well'));
   assert.equal(records.length, 1);
   assert.deepEqual(Object.keys(records[0]).sort(), ['ad', 'at', 'bonus', 'kind', 'note', 'outcome', 'text']);
   assert.equal(records[0].ad, adFingerprint('We are Acme and we pay well'));
