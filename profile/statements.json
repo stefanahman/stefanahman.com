@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "source": "Stefan's own ratings in the vault note career/profile/Statements.md, exported by hand on 2026-11-29. Only what that note marks public is here. Skills carry the label, never the number.",
   "skillLevels": [
     {
@@ -252,6 +252,16 @@
       {
         "id": "w-whole-stack",
         "text": "I work across the whole stack: frontend, backend services, AI agents and integrations."
+      },
+      {
+        "id": "w-communication",
+        "about": "Communicating clearly with both technical and non-technical people",
+        "text": "I'm good at translating technical terms for people who aren't technical. I've been the most social of the technical people in the IT department."
+      },
+      {
+        "id": "w-technical-users",
+        "about": "Working directly with highly technical users",
+        "text": "I make sure I know what I'm talking about, and I can defend my choices."
       }
     ],
     "also": [
@@ -270,6 +280,21 @@
       {
         "id": "w-curious",
         "text": "I stay curious, keep learning and look for better ways to build."
+      },
+      {
+        "id": "w-directness",
+        "about": "Saying things directly and being transparent",
+        "text": "I'm transparent in how I communicate. I believe it leads to better quality and faster progress."
+      },
+      {
+        "id": "w-humility",
+        "about": "Staying humble, asking, and learning from being wrong",
+        "text": "Being wrong is the best way of learning. It means I've learned something."
+      },
+      {
+        "id": "w-durable",
+        "about": "Building durable improvements rather than one-off fixes",
+        "text": "I always try to build things that last. It's a balancing act that depends on the context and the situation."
       }
     ]
   },

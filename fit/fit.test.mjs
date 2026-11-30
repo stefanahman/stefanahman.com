@@ -27,7 +27,7 @@ test('only the public ways of working are present', () => {
   const ways = evidence.lines.filter((line) => line.group === 'way').map((line) => line.id);
   assert.equal(ways.includes('w-initiative'), false);
   assert.equal(ways.includes('w-speed-quality'), false);
-  assert.equal(ways.length, 7);
+  assert.equal(ways.length, 12);
 });
 
 test('an ad is cut to a fixed length', () => {
@@ -212,4 +212,12 @@ test('the budget turns a request away before the provider would', () => {
   clock = 61000;
   assert.equal(budget.used('m'), 2000);
   assert.equal(budget.waitFor('m', 4500), 0);
+});
+
+test('his own sentence is what the page shows, and the topic helps the model find it', () => {
+  const line = evidence.byId.get('w-technical-users');
+  assert.match(line.text, /^Working directly with highly technical users\. In his words: /);
+  const result = settleRequirement(req('way_of_working'), { verdict: 'stated', evidence: ['w-technical-users'] }, evidence);
+  assert.deepEqual(result.quotes, ["I make sure I know what I'm talking about, and I can defend my choices."]);
+  assert.equal(result.tier, 'best');
 });

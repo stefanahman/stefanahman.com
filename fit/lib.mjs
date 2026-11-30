@@ -31,8 +31,8 @@ export function loadEvidence(profile, statements) {
       })),
     ...statements.facts.map((fact) => ({ id: fact.id, group: 'fact', text: `${fact.text}: yes. ${fact.evidence}` })),
     ...statements.languages.map((language) => ({ id: language.id, group: 'language', text: `${language.language}: ${language.level}.` })),
-    ...statements.waysOfWorking.best.map((way) => ({ id: way.id, group: 'way', tier: 'best', text: way.text })),
-    ...statements.waysOfWorking.also.map((way) => ({ id: way.id, group: 'way', tier: 'also', text: way.text })),
+    ...statements.waysOfWorking.best.map((way) => wayLine(way, 'best')),
+    ...statements.waysOfWorking.also.map((way) => wayLine(way, 'also')),
   ];
   return {
     lines,
@@ -41,6 +41,13 @@ export function loadEvidence(profile, statements) {
     levelKey: statements.skillLevels.filter((level) => level.label !== 'None').map((level) => `${level.label}: ${level.meaning}.`).join(' '),
     conditions: statements.conditions,
   };
+}
+
+// A way of working in Stefan's own words. When his sentence does not name the
+// topic outright, `about` says what it is about, so the model can match an
+// ad's requirement to it. The page shows only his sentence.
+function wayLine(way, tier) {
+  return { id: way.id, group: 'way', tier, text: way.about ? `${way.about}. In his words: ${way.text}` : way.text, display: way.text };
 }
 
 // The lines the model reads. Ways of working are only sent when the ad asks about one.
@@ -105,7 +112,7 @@ export function settleRequirement(requirement, answer, evidence) {
     const given = (Array.isArray(answer?.evidence) ? answer.evidence : []).map((id) => String(id).trim().replace(/^\[(.*)\]$/, '$1'));
     const line = given.map((id) => scope.byId.get(id)).find(Boolean);
     return line
-      ? { ...requirement, outcome: 'in_his_words', tier: line.tier, quotes: [line.text], evidence: [line.id], problems: [] }
+      ? { ...requirement, outcome: 'in_his_words', tier: line.tier, quotes: [line.display ?? line.text], evidence: [line.id], problems: [] }
       : { ...requirement, outcome: 'not_stated', quotes: [], evidence: [], problems: [] };
   }
 
