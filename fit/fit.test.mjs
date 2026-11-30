@@ -97,7 +97,8 @@ test('a way of working is quoted in his words, with its tier', () => {
   const result = settleRequirement(req('way_of_working'), { verdict: 'stated', evidence: ['[w-quality]'] }, evidence);
   assert.equal(result.outcome, 'in_his_words');
   assert.equal(result.tier, 'also');
-  assert.match(result.quotes[0], /^I care about quality/);
+  assert.match(result.quotes[0], /^I pay attention to details/);
+  assert.match(evidence.byId.get('w-quality').text, /^I care about quality, detail and making the product feel polished\. In his words: /);
 });
 
 test('a way of working with no public sentence is not stated', () => {
