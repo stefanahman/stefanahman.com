@@ -118,3 +118,18 @@ The general pattern, not a word list: when a line is compressed for snap (a punc
 
 ✗ "A guest came over. I asked if they wanted tea. They said yes. I made rooibos. Rooibos isn't tea."
 ✓ "Rooibos isn't tea. A guest came over, I asked if they wanted tea, they said yes, and I made rooibos."
+
+## third person about himself → first person
+
+✗ "Does Stefan fit this role?" / "It speaks about Stefan, never as him." (page copy on /fit)
+✓ "Am I what you're looking for?" (one of his own three)
+
+Stefan, 2026-11-30: "don't talk to me in third person. and be more fun and inviting, a bit sales pitch." Copy on his own site is his voice, so it says "I" and "me", also on a page where a machine does the reading. What the machine wrote can be labelled as the machine's; the page around it is still him. He also wants a page like this to invite the reader in, where the first draft only explained the mechanism.
+
+## mirrored "where I…, you get…" pairs → say it once, plainly
+
+✗ "Where I've written about it, you get my sentence. Where I haven't, ask me."
+✗ "Where I match, you see what the match rests on. Where I don't, it tells you that too."
+✓ "Like what you see? Write to me on LinkedIn." (he called this one "pretty good")
+
+Stefan, 2026-11-30, on proposed copy for /fit: "Still too much AI vibes here." The tell is the balanced pair: two sentences built on the same frame, each half answering the other. It reads as composed. The line he liked is a question and a plain instruction, the way he'd say it to someone across a table.
