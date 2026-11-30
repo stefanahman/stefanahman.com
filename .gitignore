@@ -15,3 +15,7 @@ evals/secrets.op
 
 # Debug logs of local fit checks. They hold the pasted ads.
 fit/logs/
+
+# 1Password reference for the Cloudflare deploy token. No secret value in it.
+fit/worker/secrets.op
+.wrangler/
