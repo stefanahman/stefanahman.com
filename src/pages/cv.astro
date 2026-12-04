@@ -797,10 +797,11 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     margin-top: var(--space-3);
   }
 
-  /* A phone: the chart scrolls sideways at 3rem a year, under a slim
-     company column that stays put. It opens at now (see the script), and
-     swiping toward the start goes back in time. An opened row's text stays
-     the width of the screen. */
+  /* A phone: the chart scrolls sideways at 3rem a year and runs the full
+     width of the screen. The company names stay put on the left, floating
+     over it, so the timeline passes behind them. It opens at now (see the
+     script), and swiping toward the start goes back in time. An opened
+     row's text stays the width of the screen. */
   @media (max-width: 48rem) {
     /* Edge to edge: the column's width plus the page's side padding. Not
        100vw, which counts a classic scrollbar and would overflow the page.
@@ -812,35 +813,42 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
       container-type: inline-size;
       overflow-x: auto;
       overscroll-behavior-x: contain;
+      /* The Now pill reaches a little above the axis; a scrolling box would
+         cut it off at its top edge. */
+      padding-top: 0.3rem;
     }
 
+    /* An empty strip as wide as the names comes before the first year,
+       so swiped all the way back the oldest bars clear the names. */
     .cv-gantt-axis,
     .cv-row summary {
       grid-template-columns: var(--label) calc(var(--years) * 3rem);
-      column-gap: 0.75rem;
+      column-gap: 0;
       width: max-content;
       /* Room after now for the Now pill, inside the rows. */
       margin-right: 2.5rem;
     }
 
-    .cv-gantt-axis > span:first-child,
+    /* The name spans the strip and the track; it floats over the timeline,
+       pinned to the left edge. Behind the name a dark backdrop fades out to
+       the right, so a bar or a note passing underneath never sits under
+       the letters. */
+    .cv-row-label {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+
+    .cv-row-track {
+      grid-area: 1 / 2;
+    }
+
     .cv-row-label {
       position: sticky;
       left: 0;
       z-index: 2;
-      padding-left: var(--space-2);
-      background: var(--bg);
-    }
-
-    /* The bars fade out under the column instead of being cut. */
-    .cv-row-label::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: -0.75rem;
-      width: 0.75rem;
-      background: linear-gradient(to right, var(--bg), transparent);
+      justify-self: start;
+      align-self: center;
+      padding: 0.35rem 4rem 0.35rem var(--space-2);
+      background: linear-gradient(to right, var(--bg) calc(100% - 4rem), transparent);
     }
 
     .cv-row-name {
