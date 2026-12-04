@@ -22,3 +22,6 @@ fit/worker/secrets.op
 
 # Real ads and the outcomes Stefan expects for them.
 fit/cases/private/
+
+# Private parts of the offline CV (contact details, availability). Never committed.
+.local/
