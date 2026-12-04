@@ -3,10 +3,11 @@
 // Skills show at Intermediate or higher, from the ratings in statements.json.
 // The intro paragraphs in cv.json show on the About page, not here.
 //
-// Experience has two layouts, switched on the dev server. The Gantt chart
-// is a row per company on one time axis, so work done in parallel shows as
-// overlapping bars; a row opens to the full text. The list is the other
-// layout, with years that stick at the top, and it is what prints.
+// Experience has two views, and a visitor picks one with the switch on its
+// heading: the timeline, a row per company on one time axis, so work done
+// in parallel shows as overlapping bars, where a row opens to the full
+// text; and the list, with years that stick at the top. The list is what
+// prints. Without JavaScript the timeline shows and the switch does not.
 // Printed, the page becomes a white A4 page.
 //
 // The <template data-private> slot and the data-offline section are where
@@ -42,7 +43,13 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     </header>
 
     <section class="cv-section" aria-labelledby="cv-experience">
-      <h2 id="cv-experience">Experience</h2>
+      <div class="cv-section-head">
+        <h2 id="cv-experience">Experience</h2>
+        <div class="cv-view" role="group" aria-label="Show experience as" hidden>
+          <button type="button" data-view="gantt" aria-pressed="true">Timeline</button>
+          <button type="button" data-view="sticky" aria-pressed="false">List</button>
+        </div>
+      </div>
       <div class="cv-gantt" style={`--years: ${gantt.yearCount}; --now: ${gantt.now}%`}>
         <div class="cv-gantt-axis" aria-hidden="true">
           <span></span>
@@ -167,19 +174,16 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     </section>
   </article>
 
-  {import.meta.env.DEV && (
-    <div class="cv-switch" role="group" aria-label="Experience layout">
-      <button type="button" data-mode="gantt">Gantt</button>
-      <button type="button" data-mode="sticky">Sticky top</button>
-    </div>
-  )}
 </BaseLayout>
 
 <script>
-  // The layout is data-timeline on the article: "gantt" or "sticky". The
-  // dev-only switcher changes it and keeps it in the URL (?timeline=).
+  // The view is data-timeline on the article: "gantt" (the timeline) or
+  // "sticky" (the list). The switch on the Experience heading changes it,
+  // and the visitor's choice is kept in this browser.
   const article = document.querySelector<HTMLElement>('.cv')!;
   const steps = [...document.querySelectorAll<HTMLElement>('[data-list] > .cv-step')];
+  const switcher = document.querySelector<HTMLElement>('.cv-view');
+  const KEY = 'cv-view';
 
   // The line between two dots runs from the centre of one to the centre of
   // the next, so each timeline needs the dot's distance from the top of its
@@ -194,7 +198,7 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     }
   }
 
-  // Sticky top: the current step is the one whose year is stuck, so the
+  // In the list the current step is the one whose year is stuck, so the
   // gold follows the slide. A year starts to stick when its step's top
   // reaches the sticky offset, less where the year rests in its step.
   let stickAt = 0;
@@ -208,60 +212,65 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
   }
 
   let pending = false;
-  function update() {
+  function markCurrent() {
     pending = false;
-    const sticky = article.dataset.timeline === 'sticky';
     let current = steps[0];
     for (const step of steps) if (step.getBoundingClientRect().top <= stickAt + 0.5) current = step;
-    for (const step of steps) step.classList.toggle('is-current', sticky && step === current);
+    for (const step of steps) step.classList.toggle('is-current', step === current);
   }
-
-  function refresh() {
+  function onScroll() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(markCurrent);
+  }
+  function measureList() {
     measureDots();
     measureStick();
-    update();
+    markCurrent();
   }
 
-  // On a phone the Gantt scrolls sideways; it opens at now.
+  // On a phone the timeline scrolls sideways; it opens at now.
   function showNow() {
     const chart = document.querySelector<HTMLElement>('.cv-gantt');
     if (chart && chart.scrollWidth > chart.clientWidth) chart.scrollLeft = chart.scrollWidth;
   }
 
-  function setMode(mode: string) {
-    article.dataset.timeline = mode;
-    for (const button of document.querySelectorAll<HTMLElement>('.cv-switch [data-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  // The list measures and listens only while it shows.
+  function setView(view: string) {
+    article.dataset.timeline = view;
+    for (const button of switcher?.querySelectorAll<HTMLElement>('[data-view]') ?? []) {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
     }
-    const url = new URL(location.href);
-    url.searchParams.set('timeline', mode);
-    history.replaceState(null, '', url);
+    removeEventListener('scroll', onScroll);
+    removeEventListener('resize', measureList);
+    if (view === 'sticky') {
+      measureList();
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', measureList);
+    } else {
+      for (const step of steps) step.classList.remove('is-current');
+      showNow();
+    }
   }
 
-  if (document.querySelector('.cv-switch')) {
-    const asked = new URL(location.href).searchParams.get('timeline');
-    setMode(asked === 'gantt' || asked === 'sticky' ? asked : (article.dataset.timeline ?? 'gantt'));
-    for (const button of document.querySelectorAll<HTMLElement>('.cv-switch [data-mode]')) {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {}
+  setView(saved === 'sticky' ? 'sticky' : 'gantt');
+  document.fonts.ready.then(() => (article.dataset.timeline === 'sticky' ? measureList() : showNow()));
+
+  if (switcher) {
+    switcher.hidden = false;
+    for (const button of switcher.querySelectorAll<HTMLElement>('[data-view]')) {
       button.addEventListener('click', () => {
-        setMode(button.dataset.mode!);
-        refresh();
-        showNow();
+        setView(button.dataset.view!);
+        try {
+          localStorage.setItem(KEY, button.dataset.view!);
+        } catch {}
       });
     }
   }
-  refresh();
-  showNow();
-  document.fonts.ready.then(refresh);
-  addEventListener('resize', refresh);
-  addEventListener(
-    'scroll',
-    () => {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(update);
-    },
-    { passive: true },
-  );
 </script>
 
 <style>
@@ -285,6 +294,62 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     .cv-contact {
       display: flex;
     }
+  }
+
+  /* Experience's heading carries the view switch on its right, in the
+     same small capitals: the chosen view bright with a gold underline. */
+  .cv-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 var(--space-3);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cv-section .cv-section-head h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .cv-view {
+    display: flex;
+    gap: 0.9rem;
+  }
+
+  .cv-view[hidden] {
+    display: none;
+  }
+
+  .cv-view button {
+    padding: 0 0 0.1rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cv-view button:hover {
+    color: var(--fg);
+  }
+
+  .cv-view button[aria-pressed='true'] {
+    color: var(--fg);
+    box-shadow: inset 0 -1px 0 var(--accent);
+  }
+
+  .cv-view button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   /* Section labels: the archive's year headings, in the readable grey. */
@@ -758,41 +823,6 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     top: var(--space-3);
   }
 
-  /* The prototype switcher, on the dev server only. */
-  .cv-switch {
-    position: fixed;
-    right: var(--space-2);
-    bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-    z-index: 10;
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.35rem;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-  }
-
-  .cv-switch button {
-    font: inherit;
-    color: var(--fg-muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 5px;
-    padding: 0.3rem 0.6rem;
-    cursor: pointer;
-  }
-
-  .cv-switch button:hover {
-    color: var(--fg);
-  }
-
-  .cv-switch button[aria-pressed='true'] {
-    color: var(--bg);
-    background: var(--accent);
-  }
-
   .cv-when,
   .cv-dot {
     transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
@@ -868,7 +898,7 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
       display: none;
     }
 
-    .cv-switch {
+    .cv-view {
       display: none;
     }
   }
