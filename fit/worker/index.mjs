@@ -1,14 +1,15 @@
 // The public gateway for the fit check, as a Cloudflare Worker. It holds the
 // model provider's key, enforces the limits, and saves what was asked. The
 // rules it applies are the same modules the local prototype and the tests use.
-import profile from '../../profile/profile.json' with { type: 'json' };
+import cv from '../../profile/cv.json' with { type: 'json' };
+import { cvToProfile } from '../../profile/cv.mjs';
 import statements from '../../profile/statements.json' with { type: 'json' };
 import { createClient } from '../../evals/fit-check.mjs';
 import { loadEvidence, MAX_AD_CHARS } from '../lib.mjs';
 import { runFit } from '../fit.mjs';
 import { gapRecords } from '../gap-records.mjs';
 
-const evidence = loadEvidence(profile, statements);
+const evidence = loadEvidence(cvToProfile(cv, statements), statements);
 
 // A pasted ad and its result are kept this long, then Cloudflare deletes them.
 export const KEEP_DAYS = 90;

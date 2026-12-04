@@ -44,19 +44,19 @@ test('evidence that is not in the profile does not count', () => {
 });
 
 test('invented ids are dropped but real ones still count', () => {
-  const result = settle({ verdict: 'partly', evidence: ['made-up', 'lang-english'] }, profile);
+  const result = settle({ verdict: 'partly', evidence: ['made-up', 'lang-swedish'] }, profile);
   assert.equal(result.verdict, 'partly');
-  assert.deepEqual(result.evidence, ['lang-english']);
+  assert.deepEqual(result.evidence, ['lang-swedish']);
   assert.equal(result.problems.length, 1);
 });
 
 test('an unknown verdict or a broken answer becomes not_met', () => {
-  assert.equal(settle({ verdict: 'perfect fit', evidence: ['lang-english'] }, profile).verdict, 'not_met');
+  assert.equal(settle({ verdict: 'perfect fit', evidence: ['lang-swedish'] }, profile).verdict, 'not_met');
   assert.equal(settle(undefined, profile).verdict, 'not_met');
 });
 
 test('not_met never carries quotes', () => {
-  const result = settle({ verdict: 'not_met', evidence: ['lang-english'] }, profile);
+  const result = settle({ verdict: 'not_met', evidence: ['lang-swedish'] }, profile);
   assert.deepEqual(result.quotes, []);
 });
 
