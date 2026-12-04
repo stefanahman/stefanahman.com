@@ -36,6 +36,7 @@ ${writing.join('\n')}
 ## About
 
 - [About](${url('/about/')}): who I am and how to reach me.
+- [CV](${url('/cv/')}): my experience, side projects, skills and education.
 - [GitHub](https://github.com/stefanahman)
 - [LinkedIn](https://www.linkedin.com/in/stefanahman/)
 
