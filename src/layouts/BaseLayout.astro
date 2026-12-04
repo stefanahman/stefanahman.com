@@ -37,6 +37,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).hr
 const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
 const path = Astro.url.pathname;
 const isWriting = path.startsWith('/writing');
+// The built site serves /about/; the dev server, /about. Both are the same page.
+const here = path.replace(/\/$/, '') || '/';
 
 // Routing tags double as the analytics content-type dimension (tech vs life).
 // Fired as a custom Umami event below so the Insights report can segment the
@@ -194,7 +196,7 @@ const articleJsonLd =
       <a class="brand" href="/">Stefan Åhman</a>
       <nav>
         <a href="/writing" aria-current={isWriting ? 'page' : undefined}>Writing</a>
-        <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
+        <a href="/about" aria-current={here === '/about' ? 'page' : undefined}>About</a>
       </nav>
     </header>
     <main>
