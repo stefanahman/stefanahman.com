@@ -60,9 +60,8 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
           <span></span>
           <div class="cv-gantt-scale">
             {gantt.years.map((year) => (
-              <span class:list={['cv-gantt-year', { 'is-minor': year.minor }]} data-year={year.year} style={`left: ${year.at}%`}>{year.year}</span>
+              <span class:list={['cv-gantt-year', { 'is-minor': year.minor, 'is-now': year.current }]} data-year={year.year} style={`left: ${year.at}%`}>{year.year}</span>
             ))}
-            <span class="cv-gantt-nowpill">Now</span>
           </div>
         </div>
         <ol class="cv-gantt-rows">
@@ -239,9 +238,9 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
   // The timeline from the visitor's today. Every bar, milestone and track
   // carries its months; the axis runs from January of the first year to
   // January after this one. A year with no label yet gets one, a copy of
-  // an existing label. Then as many years are labelled as fit: every year
-  // at 44px or more per year, every second at 22px, else every third, and
-  // a label under the Now pill is hidden.
+  // an existing label, and the year we are in is the gold one. Then as many
+  // years are labelled as fit, counting back from this year: every year at
+  // 44px or more per year, every second at 22px, else every third.
   function layoutTimeline() {
     const chart = document.querySelector<HTMLElement>('.cv-gantt');
     if (!chart) return;
@@ -271,7 +270,6 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     }
 
     const scale = chart.querySelector<HTMLElement>('.cv-gantt-scale')!;
-    const pill = scale.querySelector<HTMLElement>('.cv-gantt-nowpill')!;
     const labels = new Map([...scale.querySelectorAll<HTMLElement>('[data-year]')].map((label) => [Number(label.dataset.year), label]));
     for (let year = first; year <= thisYear; year++) {
       let label = labels.get(year);
@@ -279,20 +277,15 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
         label = labels.get(first)!.cloneNode() as HTMLElement;
         label.dataset.year = String(year);
         label.textContent = String(year);
-        scale.insertBefore(label, pill);
+        scale.append(label);
         labels.set(year, label);
       }
-      label.style.left = `${at(year * 12)}%`;
+      label.style.left = `${at(year * 12 + 6)}%`;
+      label.classList.toggle('is-now', year === thisYear);
     }
     const perYear = scale.clientWidth / (thisYear + 1 - first);
     const every = perYear >= 44 ? 1 : perYear >= 22 ? 2 : 3;
-    const nowBox = pill.getBoundingClientRect();
-    for (const [year, label] of labels) {
-      label.classList.toggle('is-minor', (thisYear - year) % every !== 0);
-      if (label.classList.contains('is-minor')) continue;
-      const box = label.getBoundingClientRect();
-      if (box.right > nowBox.left - 4 && box.left < nowBox.right + 4) label.classList.add('is-minor');
-    }
+    for (const [year, label] of labels) label.classList.toggle('is-minor', (thisYear - year) % every !== 0);
   }
 
   // On a phone the timeline scrolls sideways; it opens at now.
@@ -605,11 +598,10 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     display: none;
   }
 
-  .cv-gantt-nowpill {
-    position: absolute;
+  /* The year we are in is the gold pill; the gold line through the rows
+     marks today within it. */
+  .cv-gantt-year.is-now {
     top: -0.1rem;
-    left: var(--now);
-    transform: translateX(-50%);
     padding: 0 0.4rem;
     border-radius: 999px;
     background: var(--accent);
@@ -797,10 +789,11 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     margin-top: var(--space-3);
   }
 
-  /* A phone: the chart scrolls sideways at 3rem a year, under a slim
-     company column that stays put. It opens at now (see the script), and
-     swiping toward the start goes back in time. An opened row's text stays
-     the width of the screen. */
+  /* A phone: the chart scrolls sideways at 3rem a year and runs the full
+     width of the screen. The company names stay put on the left, floating
+     over it, so the timeline passes behind them. It opens at now (see the
+     script), and swiping toward the start goes back in time. An opened
+     row's text stays the width of the screen. */
   @media (max-width: 48rem) {
     /* Edge to edge: the column's width plus the page's side padding. Not
        100vw, which counts a classic scrollbar and would overflow the page.
@@ -812,35 +805,42 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
       container-type: inline-size;
       overflow-x: auto;
       overscroll-behavior-x: contain;
+      /* The current year's pill reaches a little above the axis; a
+         scrolling box would cut it off at its top edge. */
+      padding-top: 0.3rem;
     }
 
+    /* An empty strip as wide as the names comes before the first year,
+       so swiped all the way back the oldest bars clear the names. */
     .cv-gantt-axis,
     .cv-row summary {
       grid-template-columns: var(--label) calc(var(--years) * 3rem);
-      column-gap: 0.75rem;
+      column-gap: 0;
       width: max-content;
-      /* Room after now for the Now pill, inside the rows. */
-      margin-right: 2.5rem;
+      /* A little room after the last year, inside the rows. */
+      margin-right: var(--space-2);
     }
 
-    .cv-gantt-axis > span:first-child,
+    /* The name spans the strip and the track; it floats over the timeline,
+       pinned to the left edge. Behind the name a dark backdrop fades out to
+       the right, so a bar or a note passing underneath never sits under
+       the letters. */
+    .cv-row-label {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+
+    .cv-row-track {
+      grid-area: 1 / 2;
+    }
+
     .cv-row-label {
       position: sticky;
       left: 0;
       z-index: 2;
-      padding-left: var(--space-2);
-      background: var(--bg);
-    }
-
-    /* The bars fade out under the column instead of being cut. */
-    .cv-row-label::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: -0.75rem;
-      width: 0.75rem;
-      background: linear-gradient(to right, var(--bg), transparent);
+      justify-self: start;
+      align-self: center;
+      padding: 0.35rem 4rem 0.35rem var(--space-2);
+      background: linear-gradient(to right, var(--bg) calc(100% - 4rem), transparent);
     }
 
     .cv-row-name {
@@ -852,14 +852,6 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
 
     .cv-row-meta {
       display: none;
-    }
-
-    .cv-gantt-year {
-      transform: translateX(0.3rem);
-    }
-
-    .cv-gantt-nowpill {
-      transform: none;
     }
 
     .cv-row-track {
