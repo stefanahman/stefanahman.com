@@ -272,8 +272,8 @@
         [
           {
             "id": "career-break-text",
-            "text": "After more than 7 years at my first workplace it is now time for me to go out and see the world. I'm not sure where I'm going or for how long. One thing for sure is that I want some contrast in life, see what's on the other side of the planet.",
-            "evidence": false
+            "evidence": false,
+            "text": "After more than seven years at my first workplace, I took six months to travel and see the other side of the planet."
           }
         ]
       ]
