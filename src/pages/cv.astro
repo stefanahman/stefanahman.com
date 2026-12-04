@@ -34,7 +34,7 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
 
 <BaseLayout
   title="CV"
-  description="CV of Stefan Åhman, software engineer, full stack and AI: twelve years of building products end to end."
+  description={`CV of Stefan Åhman, ${cv.title.charAt(0).toLowerCase()}${cv.title.slice(1)}: twelve years of building products end to end.`}
   breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'CV' }]}
 >
   <article class="cv" data-timeline="gantt">
