@@ -19,3 +19,6 @@ fit/logs/
 # 1Password reference for the Cloudflare deploy token. No secret value in it.
 fit/worker/secrets.op
 .wrangler/
+
+# Real ads and the outcomes Stefan expects for them.
+fit/cases/private/

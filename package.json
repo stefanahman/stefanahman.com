@@ -13,6 +13,7 @@
     "test": "node --test evals/*.test.mjs fit/*.test.mjs fit/worker/*.test.mjs",
     "fit": "op run --env-file=evals/secrets.op -- node fit/server.mjs",
     "fit:gaps": "node fit/gaps.mjs",
+    "fit:cases": "op run --env-file=evals/secrets.op -- node fit/check-cases.mjs",
     "worker:deploy": "op run --env-file=fit/worker/secrets.op -- wrangler deploy --config fit/worker/wrangler.jsonc",
     "worker:tail": "op run --env-file=fit/worker/secrets.op -- wrangler tail --config fit/worker/wrangler.jsonc",
     "fit:stability": "op run --env-file=evals/secrets.op -- node fit/stability.mjs",
