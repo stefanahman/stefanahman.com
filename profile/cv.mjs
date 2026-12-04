@@ -144,7 +144,13 @@ export function ganttRows(experience, now = new Date()) {
   rows.sort((a, b) => b.from - a.from);
 
   const years = [];
-  for (let year = firstYear; year <= now.getFullYear(); year++) years.push({ year, at: at(year * 12), minor: (year - firstYear) % 3 !== 0 });
+  // A year's label sits in the middle of its column, so it names the whole
+  // year, not its first of January. The year we are in is the current one;
+  // counting back from it, every third year is labelled when room is short.
+  const thisYear = now.getFullYear();
+  for (let year = firstYear; year <= thisYear; year++) {
+    years.push({ year, at: at(year * 12 + 6), current: year === thisYear, minor: (thisYear - year) % 3 !== 0 });
+  }
   return { rows, years, firstYear, now: at(nowAt), yearCount: now.getFullYear() + 1 - firstYear };
 }
 

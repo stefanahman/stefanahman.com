@@ -35,6 +35,7 @@ test('the Gantt has one row per company, newest start first, on one axis', () =>
   assert.deepEqual(rows.slice(0, 3).map((row) => row.company), ['Voyage Intérieur', 'Bardo', 'Hemnet']);
   assert.equal(rows.filter((row) => row.company === 'Devbox').length, 1);
   assert.equal(years[0].year, 2012);
+  assert.deepEqual(years.filter((y) => y.current).map((y) => [y.year, y.minor]), [[2026, false]]);
   for (const row of rows) {
     assert.ok(row.start >= 0 && row.end <= 100 && row.start < row.end, row.company);
     if (row.ongoing) assert.equal(row.end, now, row.company);
