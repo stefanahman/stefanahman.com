@@ -124,7 +124,9 @@ test('every CV paragraph becomes a line with its own id, and free time is not ev
   const { lines } = cvToProfile(cv, statements);
   const ids = lines.map((line) => line.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const job of cv.experience) for (const chunk of job.paragraphs.flat()) assert.ok(ids.includes(chunk.id), chunk.id);
+  for (const job of cv.experience) {
+    for (const chunk of job.paragraphs.flat()) assert.equal(ids.includes(chunk.id), chunk.evidence !== false, chunk.id);
+  }
   assert.equal(ids.includes('free-time'), false);
   assert.ok(ids.includes('summary-location'));
   assert.ok(ids.includes('skills-ai'));
@@ -137,8 +139,24 @@ test('a job paragraph names its company, so a quote stands on its own', () => {
   assert.match(byId.get('bardo-pipeline'), /^At Bardo: I work on the event-driven pipeline/);
   assert.equal(byId.get('bardo-role'), 'Software Engineer at Bardo, Stockholm, Sweden, hybrid: full time since September 2025, contract from March 2025 to August 2025.');
   assert.equal(byId.get('career-break-role'), 'Career break from January 2022 to June 2022, travelling.');
-  assert.match(byId.get('career-break-text'), /^During the career break: /);
+  assert.equal(byId.has('career-break-text'), false);
+  assert.match(byId.get('bardo-company'), /^Bardo is an AI climate-tech startup/);
+  assert.match(byId.get('bardo-product'), /^At Bardo: Reasoning AI agents/);
   assert.equal(byId.get('lang-swedish'), 'Swedish: native.');
+});
+
+test('only a line that starts with its company goes without the prefix', () => {
+  const job = (text) => ({ id: 'x', company: 'ApoEx', role: 'Developer', workplace: 'Remote', periods: [{ form: 'Full time', from: '2014-09', to: '2022-01' }], paragraphs: [[{ id: 'x-text', text }]] });
+  const line = (text) => cvToProfile({ ...cv, experience: [job(text)] }, statements).lines.find((l) => l.id === 'x-text').text;
+  assert.equal(line('ApoEx makes pharmacy systems.'), 'ApoEx makes pharmacy systems.');
+  assert.equal(line('I left for ApoEx System AB.'), 'At ApoEx: I left for ApoEx System AB.');
+});
+
+test('a career break line that is evidence says it was the break', () => {
+  const pause = { id: 'b', kind: 'break', company: 'Travelling', periods: [{ form: 'Full time', from: '2022-01', to: '2022-06' }], paragraphs: [[{ id: 'b-text', text: 'I learned to sail.' }]] };
+  const byId = new Map(cvToProfile({ ...cv, experience: [pause] }, statements).lines.map((l) => [l.id, l.text]));
+  assert.equal(byId.get('b-role'), 'Career break from January 2022 to June 2022, travelling.');
+  assert.equal(byId.get('b-text'), 'During the career break: I learned to sail.');
 });
 
 test('the page text of a paragraph is its chunks joined', () => {
@@ -147,7 +165,7 @@ test('the page text of a paragraph is its chunks joined', () => {
 
 test('the ids the fit check has always cited still exist', () => {
   const ids = new Set(cvToProfile(cv, statements).lines.map((line) => line.id));
-  for (const id of ['summary-years', 'summary-llm', 'bardo-pipeline', 'bardo-llm', 'bardo-tools', 'bardo-stack', 'vi-onboarding', 'apoex-migration', 'savant-backend', 'skills-ai', 'kth']) assert.ok(ids.has(id), id);
+  for (const id of ['summary-years', 'summary-llm', 'bardo-company', 'bardo-product', 'bardo-pipeline', 'bardo-llm', 'bardo-tools', 'bardo-stack', 'vi-onboarding', 'apoex-migration', 'savant-backend', 'skills-ai', 'kth']) assert.ok(ids.has(id), id);
 });
 
 test('the public CV holds no email address or phone number', () => {
