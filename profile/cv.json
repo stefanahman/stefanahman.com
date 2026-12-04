@@ -239,17 +239,17 @@
         [
           {
             "id": "apoex-system-link",
-            "text": "Lead developer and maintainer of the journal system Link, with the core functionality to serve as the journal system for veterinarians in Sweden."
+            "text": "I was the lead developer and maintainer of Link, the journal system for veterinarians in Sweden."
           },
           {
             "id": "apoex-system-maintenance",
-            "text": "While maintaining the system, such as being compliant with the Swedish law, implementing security updates, I was also responsible for the development of new features, taking care of and improving background jobs."
+            "text": "I kept Link compliant with Swedish law and up to date on security, built new features and improved its background jobs."
           }
         ],
         [
           {
             "id": "apoex-system-integration",
-            "text": "Building an integration with Jordbruksverket, the Swedish Board of Agriculture, to be able to keep the data up to date and in sync with the national database."
+            "text": "I built an integration that kept Link's data in sync with the national database of Jordbruksverket, the Swedish Board of Agriculture."
           }
         ]
       ]
@@ -297,11 +297,11 @@
         [
           {
             "id": "apoex-lead-vision",
-            "text": "Lead the technical vision within the team and support developers in technical decision making."
+            "text": "I led the technical vision in the team and supported developers in technical decisions."
           },
           {
             "id": "apoex-migration",
-            "text": "Responsible for migrating multiple full scale applications to Google Cloud and Kubernetes from an on-premise setup."
+            "text": "I was responsible for moving several full-scale applications from an on-premise setup to Google Cloud and Kubernetes."
           }
         ]
       ]
@@ -325,13 +325,13 @@
         [
           {
             "id": "apoex-compounding",
-            "text": "Lead developer for a system handling cytostatic/sterile extempore compounding within Sweden. With multiple integrations to multiple journal systems and support for order management, logistics, data analytics and invoicing for preparations as well as remainders."
+            "text": "I was the lead developer of a system for cytostatic and sterile extempore compounding in Sweden. It integrated with several journal systems and handled order management, logistics and data analytics, and invoicing for both preparations and remainders."
           }
         ],
         [
           {
             "id": "apoex-dose",
-            "text": "Lead developer for a system handling dose dispensing within inpatient care within Sweden. Integrations to multiple journal systems and support for invoicing, logistics, data analytics per patient."
+            "text": "I was the lead developer of a system for dose dispensing in inpatient care in Sweden. It integrated with several journal systems and handled invoicing, logistics and data analytics per patient."
           }
         ]
       ]
