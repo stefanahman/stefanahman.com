@@ -8,6 +8,11 @@
 // in parallel shows as overlapping bars, where a row opens to the full
 // text; and the list, with years that stick at the top. The list is what
 // prints. Without JavaScript the timeline shows and the switch does not.
+//
+// The timeline is laid out at build time and again in the browser, from the
+// visitor's today: the Now line, the ongoing bars and a column for a new
+// year stay right with no deploy. The build's layout is what shows without
+// JavaScript.
 // Printed, the page becomes a white A4 page.
 //
 // The <template data-private> slot and the data-offline section are where
@@ -50,12 +55,12 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
           <button type="button" data-view="sticky" aria-pressed="false">List</button>
         </div>
       </div>
-      <div class="cv-gantt" style={`--years: ${gantt.yearCount}; --now: ${gantt.now}%`}>
+      <div class="cv-gantt" data-first-year={gantt.firstYear} style={`--years: ${gantt.yearCount}; --now: ${gantt.now}%`}>
         <div class="cv-gantt-axis" aria-hidden="true">
           <span></span>
           <div class="cv-gantt-scale">
             {gantt.years.map((year) => (
-              <span class:list={['cv-gantt-year', { 'is-minor': year.minor }]} style={`left: ${year.at}%`}>{year.year}</span>
+              <span class:list={['cv-gantt-year', { 'is-minor': year.minor }]} data-year={year.year} style={`left: ${year.at}%`}>{year.year}</span>
             ))}
             <span class="cv-gantt-nowpill">Now</span>
           </div>
@@ -69,15 +74,17 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
                     <span class="cv-row-name">{row.company}</span>
                     <span class="cv-row-meta">{[row.jobs.map((job: { role?: string }) => job.role).filter(Boolean).join(', '), yearRange(row.periods)].filter(Boolean).join(' · ')}</span>
                   </span>
-                  <span class="cv-row-track" style={`--start: ${row.start}%; --end: ${row.end}%`}>
+                  <span class="cv-row-track" data-from={row.from} data-to={row.ongoing ? '' : row.toMonth} style={`--start: ${row.start}%; --end: ${row.end}%`}>
                     {row.segments.map((segment) => (
                       <span
                         class:list={['cv-bar', { 'is-light': segment.light, 'is-first': segment.first, 'is-last': segment.last }]}
+                        data-from={segment.fromMonth}
+                        data-to={segment.open ? '' : segment.toMonth}
                         style={`left: ${segment.start}%; width: ${segment.end - segment.start}%`}
                       ></span>
                     ))}
                     {row.milestones.map((milestone) => (
-                      <span class="cv-milestone" style={`left: ${milestone.at}%`} title={`${milestone.label}, ${monthYear(milestone.date)}`}></span>
+                      <span class="cv-milestone" data-month={milestone.month} style={`left: ${milestone.at}%`} title={`${milestone.label}, ${monthYear(milestone.date)}`}></span>
                     ))}
                     <span class={`cv-row-note is-${noteSide(row)}`}>{row.note}</span>
                   </span>
@@ -229,6 +236,65 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     markCurrent();
   }
 
+  // The timeline from the visitor's today. Every bar, milestone and track
+  // carries its months; the axis runs from January of the first year to
+  // January after this one. A year with no label yet gets one, a copy of
+  // an existing label. Then as many years are labelled as fit: every year
+  // at 44px or more per year, every second at 22px, else every third, and
+  // a label under the Now pill is hidden.
+  function layoutTimeline() {
+    const chart = document.querySelector<HTMLElement>('.cv-gantt');
+    if (!chart) return;
+    const first = Number(chart.dataset.firstYear);
+    const today = new Date();
+    const thisYear = today.getFullYear();
+    const days = new Date(thisYear, today.getMonth() + 1, 0).getDate();
+    const now = thisYear * 12 + today.getMonth() + (today.getDate() - 1) / days;
+    const axisFrom = first * 12;
+    const axisTo = (thisYear + 1) * 12;
+    const at = (month: number) => ((month - axisFrom) / (axisTo - axisFrom)) * 100;
+    const endOf = (el: HTMLElement) => (el.dataset.to ? Number(el.dataset.to) : now);
+
+    chart.style.setProperty('--years', String(thisYear + 1 - first));
+    chart.style.setProperty('--now', `${at(now)}%`);
+    for (const track of chart.querySelectorAll<HTMLElement>('.cv-row-track')) {
+      track.style.setProperty('--start', `${at(Number(track.dataset.from))}%`);
+      track.style.setProperty('--end', `${at(endOf(track))}%`);
+    }
+    for (const bar of chart.querySelectorAll<HTMLElement>('.cv-bar')) {
+      const start = at(Number(bar.dataset.from));
+      bar.style.left = `${start}%`;
+      bar.style.width = `${at(endOf(bar)) - start}%`;
+    }
+    for (const mark of chart.querySelectorAll<HTMLElement>('.cv-milestone')) {
+      mark.style.left = `${at(Number(mark.dataset.month))}%`;
+    }
+
+    const scale = chart.querySelector<HTMLElement>('.cv-gantt-scale')!;
+    const pill = scale.querySelector<HTMLElement>('.cv-gantt-nowpill')!;
+    const labels = new Map([...scale.querySelectorAll<HTMLElement>('[data-year]')].map((label) => [Number(label.dataset.year), label]));
+    for (let year = first; year <= thisYear; year++) {
+      let label = labels.get(year);
+      if (!label) {
+        label = labels.get(first)!.cloneNode() as HTMLElement;
+        label.dataset.year = String(year);
+        label.textContent = String(year);
+        scale.insertBefore(label, pill);
+        labels.set(year, label);
+      }
+      label.style.left = `${at(year * 12)}%`;
+    }
+    const perYear = scale.clientWidth / (thisYear + 1 - first);
+    const every = perYear >= 44 ? 1 : perYear >= 22 ? 2 : 3;
+    const nowBox = pill.getBoundingClientRect();
+    for (const [year, label] of labels) {
+      label.classList.toggle('is-minor', (thisYear - year) % every !== 0);
+      if (label.classList.contains('is-minor')) continue;
+      const box = label.getBoundingClientRect();
+      if (box.right > nowBox.left - 4 && box.left < nowBox.right + 4) label.classList.add('is-minor');
+    }
+  }
+
   // On a phone the timeline scrolls sideways; it opens at now.
   function showNow() {
     const chart = document.querySelector<HTMLElement>('.cv-gantt');
@@ -249,16 +315,20 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
       addEventListener('resize', measureList);
     } else {
       for (const step of steps) step.classList.remove('is-current');
+      layoutTimeline();
       showNow();
     }
   }
+  addEventListener('resize', () => {
+    if (article.dataset.timeline === 'gantt') layoutTimeline();
+  });
 
   let saved: string | null = null;
   try {
     saved = localStorage.getItem(KEY);
   } catch {}
   setView(saved === 'sticky' ? 'sticky' : 'gantt');
-  document.fonts.ready.then(() => (article.dataset.timeline === 'sticky' ? measureList() : showNow()));
+  document.fonts.ready.then(() => (article.dataset.timeline === 'sticky' ? measureList() : (layoutTimeline(), showNow())));
 
   if (switcher) {
     switcher.hidden = false;
@@ -527,6 +597,12 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     position: absolute;
     top: 0;
     transform: translateX(-50%);
+  }
+
+  /* Which years are labelled depends on the room: the build marks every
+     third year as a fallback, the script decides from the actual width. */
+  .cv-gantt-year.is-minor {
+    display: none;
   }
 
   .cv-gantt-nowpill {

@@ -69,7 +69,8 @@ const monthIndex = (yearMonth) => {
  * axis, which runs from January of the first year to January after `now`.
  * An ongoing period ends at `now`. A change inside a row (a second role, or
  * contract to full time) is a milestone. Part time and consultant stretches
- * are light.
+ * are light. Every position also comes with its month (year × 12 + month
+ * − 1), so the page can lay the chart out again from the visitor's today.
  */
 export function ganttRows(experience, now = new Date()) {
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -118,16 +119,21 @@ export function ganttRows(experience, now = new Date()) {
       periods,
       ongoing: periods.some((period) => period.to == null),
       from,
+      toMonth: to,
       start: at(from),
       end: at(to),
       segments: segments.map((segment, i) => ({
         start: at(segment.from),
         end: at(segment.to),
         light: segment.light,
+        fromMonth: segment.from,
+        toMonth: segment.to,
+        open: segment.to === nowAt,
         first: i === 0 || segments[i - 1].to !== segment.from,
         last: i === segments.length - 1 || segments[i + 1].from !== segment.to,
       })),
       milestones: changes.map((period) => ({
+        month: monthIndex(period.from),
         at: at(monthIndex(period.from)),
         label: labelOf(period),
         date: period.from,
@@ -139,7 +145,7 @@ export function ganttRows(experience, now = new Date()) {
 
   const years = [];
   for (let year = firstYear; year <= now.getFullYear(); year++) years.push({ year, at: at(year * 12), minor: (year - firstYear) % 3 !== 0 });
-  return { rows, years, now: at(nowAt), yearCount: now.getFullYear() + 1 - firstYear };
+  return { rows, years, firstYear, now: at(nowAt), yearCount: now.getFullYear() + 1 - firstYear };
 }
 
 // A paragraph is a list of chunks, each with its own id: the page joins them
