@@ -208,15 +208,15 @@
         [
           {
             "id": "savant-app",
-            "text": "As a consultant on a food and beverage mobile app platform, I was instrumental in developing both the frontend and backend."
+            "text": "As a consultant on a food and beverage mobile app platform, I developed both the frontend and the backend."
           },
           {
             "id": "savant-ui",
-            "text": "In close collaboration with the product owner and designer, I crafted an intuitive and engaging UI."
+            "text": "I built the UI in close collaboration with the product owner and the designer."
           },
           {
             "id": "savant-backend",
-            "text": "Additionally, I took on critical backend responsibilities, including API integration, database design, data modeling, internal CMS development, and infrastructure setup, ensuring a seamless, scalable, and user-centric app experience."
+            "text": "I was responsible for API integration, database design, data modeling, internal CMS development and infrastructure setup."
           }
         ]
       ]
