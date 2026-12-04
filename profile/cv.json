@@ -615,6 +615,11 @@
       "id": "lang-swedish",
       "language": "Swedish",
       "level": "native"
+    },
+    {
+      "id": "lang-english",
+      "language": "English",
+      "level": "fluent"
     }
   ]
 }
