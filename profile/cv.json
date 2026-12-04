@@ -81,11 +81,11 @@
           },
           {
             "id": "bardo-llm",
-            "text": "I moved those steps to the Vercel AI SDK with structured outputs, cached model results, and set up monitoring and deploys on Azure."
+            "text": "I moved those LLM steps to the Vercel AI SDK with structured outputs, cached model results, and set up monitoring and deploys on Azure."
           },
           {
             "id": "bardo-tools",
-            "text": "I've also built internal tools, worked on the agent harness, and helped the team bring AI into its development process."
+            "text": "I built internal tools, worked on the agent harness, and helped the team bring AI into its development process."
           }
         ]
       ],
@@ -128,7 +128,7 @@
         [
           {
             "id": "vi-onboarding",
-            "text": "I also built the agentic workflow that onboards a new property, from a Linear issue to a draft ready for review."
+            "text": "I built the agentic workflow that onboards a new property, from a Linear issue to a draft ready for review."
           }
         ]
       ],
