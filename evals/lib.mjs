@@ -1,9 +1,10 @@
 // The rules, plus loading the profile from disk. Node only.
-import { readFileSync } from 'node:fs';
+import { readProfile } from '../profile/load.mjs';
 
 export * from './rules.mjs';
 
-export function loadProfile(path = new URL('../profile/profile.json', import.meta.url)) {
-  const profile = JSON.parse(readFileSync(path, 'utf8'));
+// The CV lines, built from profile/cv.json: the same source as the /cv page.
+export function loadProfile() {
+  const { profile } = readProfile();
   return { ...profile, byId: new Map(profile.lines.map((line) => [line.id, line])) };
 }

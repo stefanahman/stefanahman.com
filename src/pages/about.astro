@@ -1,5 +1,9 @@
 ---
+// The intro paragraphs come from profile/cv.json, the same text the fit
+// check reads, so they are written once.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import cv from '../../profile/cv.json';
+import { paragraphText } from '../../profile/cv.mjs';
 ---
 
 <BaseLayout
@@ -11,15 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   ]}
 >
   <h1>About</h1>
-  <p>
-    Software engineer, photographer, gourmand. Between Stockholm, France, and Italy.
-  </p>
-  <p>
-    I work on web products small enough that I get to touch the whole stack. Flexible hours, working from where I happen to be.
-  </p>
-  <p>
-    Outside that: being out in nature, taking care of my body, crafting, inner work, relationships, eating well wherever I am.
-  </p>
+  {cv.about.map((paragraph) => <p>{paragraphText(paragraph)}</p>)}
   <p>
     I love details. Probably too much. Practicing when to release them and focus on what actually matters.
   </p>

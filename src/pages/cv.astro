@@ -1,0 +1,1054 @@
+---
+// The CV, built from profile/cv.json: the same source the fit check reads.
+// Skills show at Intermediate or higher, from the ratings in statements.json.
+// The intro paragraphs in cv.json show on the About page, not here.
+//
+// Experience has two views, and a visitor picks one with the switch on its
+// heading: the timeline, a row per company on one time axis, so work done
+// in parallel shows as overlapping bars, where a row opens to the full
+// text; and the list, with years that stick at the top. The list is what
+// prints. Without JavaScript the timeline shows and the switch does not.
+//
+// The timeline is laid out at build time and again in the browser, from the
+// visitor's today: the Now line, the ongoing bars and a column for a new
+// year stay right with no deploy. The build's layout is what shows without
+// JavaScript.
+// Printed, the page becomes a white A4 page.
+//
+// The <template data-private> slot and the data-offline section are where
+// scripts/cv-offline.mjs puts the private parts for the offline CV. A
+// template renders nothing, so the public page carries no trace of them.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import cv from '../../profile/cv.json';
+import statements from '../../profile/statements.json';
+import { cvSkills, ganttRows, groupByCompany, monthYear, paragraphText, periodText, yearRange } from '../../profile/cv.mjs';
+
+type Chunk = { id: string; text: string };
+
+const skills = cvSkills(cv, statements);
+const steps = groupByCompany(cv.experience);
+const gantt = ganttRows(cv.experience);
+// A note goes on whichever side of its bar has more room.
+const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row.end ? 'before' : 'after');
+---
+
+<BaseLayout
+  title="CV"
+  description="CV of Stefan Åhman, software engineer, full stack and AI: twelve years of building products end to end."
+  breadcrumbs={[{ name: 'Home', url: '/' }, { name: 'CV' }]}
+>
+  <article class="cv" data-timeline="gantt">
+    <header class="cv-header">
+      <h1>{cv.title}</h1>
+      <ul class="cv-contact">
+        <template data-private="contact"></template>
+        {cv.contact.map((link) => <li><a href={link.url}>{link.label}</a></li>)}
+      </ul>
+      <template data-private="availability"></template>
+    </header>
+
+    <section class="cv-section" aria-labelledby="cv-experience">
+      <div class="cv-section-head">
+        <h2 id="cv-experience">Experience</h2>
+        <div class="cv-view" role="group" aria-label="Show experience as" hidden>
+          <button type="button" data-view="gantt" aria-pressed="true">Timeline</button>
+          <button type="button" data-view="sticky" aria-pressed="false">List</button>
+        </div>
+      </div>
+      <div class="cv-gantt" data-first-year={gantt.firstYear} style={`--years: ${gantt.yearCount}; --now: ${gantt.now}%`}>
+        <div class="cv-gantt-axis" aria-hidden="true">
+          <span></span>
+          <div class="cv-gantt-scale">
+            {gantt.years.map((year) => (
+              <span class:list={['cv-gantt-year', { 'is-minor': year.minor }]} data-year={year.year} style={`left: ${year.at}%`}>{year.year}</span>
+            ))}
+            <span class="cv-gantt-nowpill">Now</span>
+          </div>
+        </div>
+        <ol class="cv-gantt-rows">
+          {gantt.rows.map((row) => (
+            <li>
+              <details class:list={['cv-row', { 'is-ongoing': row.ongoing }]}>
+                <summary>
+                  <span class="cv-row-label">
+                    <span class="cv-row-name">{row.company}</span>
+                    <span class="cv-row-meta">{[row.jobs.map((job: { role?: string }) => job.role).filter(Boolean).join(', '), yearRange(row.periods)].filter(Boolean).join(' · ')}</span>
+                  </span>
+                  <span class="cv-row-track" data-from={row.from} data-to={row.ongoing ? '' : row.toMonth} style={`--start: ${row.start}%; --end: ${row.end}%`}>
+                    {row.segments.map((segment) => (
+                      <span
+                        class:list={['cv-bar', { 'is-light': segment.light, 'is-first': segment.first, 'is-last': segment.last }]}
+                        data-from={segment.fromMonth}
+                        data-to={segment.open ? '' : segment.toMonth}
+                        style={`left: ${segment.start}%; width: ${segment.end - segment.start}%`}
+                      ></span>
+                    ))}
+                    {row.milestones.map((milestone) => (
+                      <span class="cv-milestone" data-month={milestone.month} style={`left: ${milestone.at}%`} title={`${milestone.label}, ${monthYear(milestone.date)}`}></span>
+                    ))}
+                    <span class={`cv-row-note is-${noteSide(row)}`}>{row.note}</span>
+                  </span>
+                </summary>
+                <div class="cv-row-body">
+                  {row.jobs.map((job: { role?: string; periods: { form: string; from: string; to: string | null }[]; paragraphs: Chunk[][]; stack?: string[] }) => (
+                    <div class="cv-job">
+                      {job.role && <h3 class="cv-subrole">{job.role}</h3>}
+                      <ul class="cv-row-periods">
+                        {job.periods.map((period) => <li>{period.form} · {periodText(period)}</li>)}
+                      </ul>
+                      {job.paragraphs.map((paragraph) => <p>{paragraphText(paragraph)}</p>)}
+                      {job.stack && <p class="cv-stack">{job.stack.join(' · ')}</p>}
+                    </div>
+                  ))}
+                  {row.url && <p class="cv-stack"><a href={row.url}>{row.company}</a></p>}
+                </div>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <ol class="cv-timeline" data-list>
+        {steps.map((step) => (
+          <li class="cv-step">
+            <p class="cv-when">{yearRange(step.periods)}<span class="cv-dot" aria-hidden="true"></span></p>
+            <div class="cv-what">
+              <h3>
+                {step.url ? <a href={step.url}>{step.company}</a> : step.company}{step.jobs.length === 1 && step.jobs[0].role && <span class="cv-role">, {step.jobs[0].role}</span>}
+              </h3>
+              {step.jobs.map((job) => (
+                <div class="cv-job">
+                  {step.jobs.length > 1 && (
+                    <h4 class="cv-subrole">
+                      {job.role}{yearRange(job.periods) !== yearRange(step.periods) && <span class="cv-role">, {yearRange(job.periods)}</span>}
+                    </h4>
+                  )}
+                  {job.paragraphs.map((paragraph: Chunk[]) => <p>{paragraphText(paragraph)}</p>)}
+                  {job.stack && <p class="cv-stack">{job.stack.join(' · ')}</p>}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-projects" data-offline="projects">
+      <h2 id="cv-projects">Side projects</h2>
+      <ul class="cv-entries">
+        {cv.projects.map((project) => (
+          <li class="cv-entry">
+            <h3><a href={project.url}>{project.name}</a></h3>
+            <p>
+              {project.link
+                ? project.text.split(project.link.text).flatMap((part, i) => (i === 0 ? [part] : [<a href={project.link!.url}>{project.link!.text}</a>, part]))
+                : project.text}
+            </p>
+            <p class="cv-stack">{project.stack.join(' · ')}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-skills">
+      <h2 id="cv-skills">Skills</h2>
+      <dl class="cv-pairs">
+        {skills.map((group: { category: string; items: string[] }) => (
+          <div>
+            <dt>{group.category}</dt>
+            <dd>{group.items.join(', ')}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Spoken</dt>
+          <dd>{cv.languages.map((language) => `${language.language} (${language.level})`).join(', ')}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-education">
+      <h2 id="cv-education">Education</h2>
+      <ol class="cv-timeline is-plain">
+        {cv.education.map((school) => (
+          <li class="cv-step">
+            <p class="cv-when">{yearRange([school])}<span class="cv-dot" aria-hidden="true"></span></p>
+            <div class="cv-what">
+              <h3><a href={school.url}>{school.school}</a></h3>
+              <p>{school.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </article>
+
+</BaseLayout>
+
+<script>
+  // The view is data-timeline on the article: "gantt" (the timeline) or
+  // "sticky" (the list). The switch on the Experience heading changes it,
+  // and the visitor's choice is kept in this browser.
+  const article = document.querySelector<HTMLElement>('.cv')!;
+  const steps = [...document.querySelectorAll<HTMLElement>('[data-list] > .cv-step')];
+  const switcher = document.querySelector<HTMLElement>('.cv-view');
+  const KEY = 'cv-view';
+
+  // The line between two dots runs from the centre of one to the centre of
+  // the next, so each timeline needs the dot's distance from the top of its
+  // step. A stuck year has moved, so the smallest distance is the resting one.
+  function measureDots() {
+    for (const timeline of document.querySelectorAll<HTMLElement>('.cv-timeline')) {
+      const offsets = [...timeline.querySelectorAll<HTMLElement>('.cv-step')].map((step) => {
+        const dot = step.querySelector('.cv-dot')!.getBoundingClientRect();
+        return dot.top + dot.height / 2 - step.getBoundingClientRect().top;
+      });
+      timeline.style.setProperty('--dot-y', `${Math.min(...offsets)}px`);
+    }
+  }
+
+  // In the list the current step is the one whose year is stuck, so the
+  // gold follows the slide. A year starts to stick when its step's top
+  // reaches the sticky offset, less where the year rests in its step.
+  let stickAt = 0;
+  function measureStick() {
+    const when = steps[0].querySelector<HTMLElement>('.cv-when')!;
+    const style = getComputedStyle(when);
+    const rest = Math.min(
+      ...steps.map((step) => step.querySelector('.cv-when')!.getBoundingClientRect().top - step.getBoundingClientRect().top),
+    );
+    stickAt = style.position === 'sticky' ? parseFloat(style.top) - rest : innerHeight / 3;
+  }
+
+  let pending = false;
+  function markCurrent() {
+    pending = false;
+    let current = steps[0];
+    for (const step of steps) if (step.getBoundingClientRect().top <= stickAt + 0.5) current = step;
+    for (const step of steps) step.classList.toggle('is-current', step === current);
+  }
+  function onScroll() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(markCurrent);
+  }
+  function measureList() {
+    measureDots();
+    measureStick();
+    markCurrent();
+  }
+
+  // The timeline from the visitor's today. Every bar, milestone and track
+  // carries its months; the axis runs from January of the first year to
+  // January after this one. A year with no label yet gets one, a copy of
+  // an existing label. Then as many years are labelled as fit: every year
+  // at 44px or more per year, every second at 22px, else every third, and
+  // a label under the Now pill is hidden.
+  function layoutTimeline() {
+    const chart = document.querySelector<HTMLElement>('.cv-gantt');
+    if (!chart) return;
+    const first = Number(chart.dataset.firstYear);
+    const today = new Date();
+    const thisYear = today.getFullYear();
+    const days = new Date(thisYear, today.getMonth() + 1, 0).getDate();
+    const now = thisYear * 12 + today.getMonth() + (today.getDate() - 1) / days;
+    const axisFrom = first * 12;
+    const axisTo = (thisYear + 1) * 12;
+    const at = (month: number) => ((month - axisFrom) / (axisTo - axisFrom)) * 100;
+    const endOf = (el: HTMLElement) => (el.dataset.to ? Number(el.dataset.to) : now);
+
+    chart.style.setProperty('--years', String(thisYear + 1 - first));
+    chart.style.setProperty('--now', `${at(now)}%`);
+    for (const track of chart.querySelectorAll<HTMLElement>('.cv-row-track')) {
+      track.style.setProperty('--start', `${at(Number(track.dataset.from))}%`);
+      track.style.setProperty('--end', `${at(endOf(track))}%`);
+    }
+    for (const bar of chart.querySelectorAll<HTMLElement>('.cv-bar')) {
+      const start = at(Number(bar.dataset.from));
+      bar.style.left = `${start}%`;
+      bar.style.width = `${at(endOf(bar)) - start}%`;
+    }
+    for (const mark of chart.querySelectorAll<HTMLElement>('.cv-milestone')) {
+      mark.style.left = `${at(Number(mark.dataset.month))}%`;
+    }
+
+    const scale = chart.querySelector<HTMLElement>('.cv-gantt-scale')!;
+    const pill = scale.querySelector<HTMLElement>('.cv-gantt-nowpill')!;
+    const labels = new Map([...scale.querySelectorAll<HTMLElement>('[data-year]')].map((label) => [Number(label.dataset.year), label]));
+    for (let year = first; year <= thisYear; year++) {
+      let label = labels.get(year);
+      if (!label) {
+        label = labels.get(first)!.cloneNode() as HTMLElement;
+        label.dataset.year = String(year);
+        label.textContent = String(year);
+        scale.insertBefore(label, pill);
+        labels.set(year, label);
+      }
+      label.style.left = `${at(year * 12)}%`;
+    }
+    const perYear = scale.clientWidth / (thisYear + 1 - first);
+    const every = perYear >= 44 ? 1 : perYear >= 22 ? 2 : 3;
+    const nowBox = pill.getBoundingClientRect();
+    for (const [year, label] of labels) {
+      label.classList.toggle('is-minor', (thisYear - year) % every !== 0);
+      if (label.classList.contains('is-minor')) continue;
+      const box = label.getBoundingClientRect();
+      if (box.right > nowBox.left - 4 && box.left < nowBox.right + 4) label.classList.add('is-minor');
+    }
+  }
+
+  // On a phone the timeline scrolls sideways; it opens at now.
+  function showNow() {
+    const chart = document.querySelector<HTMLElement>('.cv-gantt');
+    if (chart && chart.scrollWidth > chart.clientWidth) chart.scrollLeft = chart.scrollWidth;
+  }
+
+  // The list measures and listens only while it shows.
+  function setView(view: string) {
+    article.dataset.timeline = view;
+    for (const button of switcher?.querySelectorAll<HTMLElement>('[data-view]') ?? []) {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    }
+    removeEventListener('scroll', onScroll);
+    removeEventListener('resize', measureList);
+    if (view === 'sticky') {
+      measureList();
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', measureList);
+    } else {
+      for (const step of steps) step.classList.remove('is-current');
+      layoutTimeline();
+      showNow();
+    }
+  }
+  addEventListener('resize', () => {
+    if (article.dataset.timeline === 'gantt') layoutTimeline();
+  });
+
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {}
+  setView(saved === 'sticky' ? 'sticky' : 'gantt');
+  document.fonts.ready.then(() => (article.dataset.timeline === 'sticky' ? measureList() : (layoutTimeline(), showNow())));
+
+  if (switcher) {
+    switcher.hidden = false;
+    for (const button of switcher.querySelectorAll<HTMLElement>('[data-view]')) {
+      button.addEventListener('click', () => {
+        setView(button.dataset.view!);
+        try {
+          localStorage.setItem(KEY, button.dataset.view!);
+        } catch {}
+      });
+    }
+  }
+</script>
+
+<style>
+  .cv-header h1 {
+    margin-bottom: 0;
+  }
+
+  /* On screen the footer carries these links; the PDF has no footer. */
+  .cv-contact {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-2);
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+  }
+
+  @media print {
+    .cv-contact {
+      display: flex;
+    }
+  }
+
+  /* Experience's heading carries the view switch on its right, in the
+     same small capitals: the chosen view bright with a gold underline. */
+  .cv-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 var(--space-3);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cv-section .cv-section-head h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .cv-view {
+    display: flex;
+    gap: 0.9rem;
+  }
+
+  .cv-view[hidden] {
+    display: none;
+  }
+
+  .cv-view button {
+    padding: 0 0 0.1rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cv-view button:hover {
+    color: var(--fg);
+  }
+
+  .cv-view button[aria-pressed='true'] {
+    color: var(--fg);
+    box-shadow: inset 0 -1px 0 var(--accent);
+  }
+
+  .cv-view button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Section labels: the archive's year headings, in the readable grey. */
+  .cv-section h2 {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: var(--space-4) 0 var(--space-3);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3,
+  .cv-subrole {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .cv-subrole {
+    margin-top: var(--space-2);
+    font-size: 1rem;
+  }
+
+  .cv-what p,
+  .cv-entry p {
+    margin: var(--space-1) 0 0;
+  }
+
+  .cv-role {
+    font-weight: 400;
+    color: var(--fg-muted);
+  }
+
+  .cv-stack {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+  }
+
+  /* The timeline. The gutter holds the years, and the line runs down the
+     middle of the gap after it, at --rail. Each year carries its dot along
+     the line as it sticks. The year and the company name share a baseline,
+     and the dot is centred on the digits, so nothing depends on the font's
+     metrics. */
+  .cv-timeline,
+  .cv-entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv {
+    --gutter: 6.5rem;
+    --gap: var(--space-3);
+    --rail: calc(var(--gutter) + var(--gap) / 2);
+  }
+
+  .cv-step {
+    display: grid;
+    grid-template-columns: var(--gutter) 1fr;
+    column-gap: var(--gap);
+    align-items: baseline;
+    position: relative;
+    padding-bottom: var(--space-4);
+  }
+
+  /* From this step's dot to the next step's dot. --dot-y comes from the
+     script; the fallback is within a pixel at the default font size. */
+  .cv-step::before {
+    content: '';
+    position: absolute;
+    top: var(--dot-y, 1.05rem);
+    bottom: calc(-1 * var(--dot-y, 1.05rem));
+    left: calc(var(--rail) - 0.5px);
+    width: 1px;
+    background: var(--border);
+  }
+
+  .cv-step:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Wide enough: the years hang in the margin left of the text, so the
+     entries keep the site's line length and line up with the heading. */
+  @media (min-width: 62rem) {
+    .cv-step {
+      margin-left: calc(-1 * (var(--gutter) + var(--gap)));
+    }
+  }
+
+  /* Education is one entry, not a history: its year without a dot. */
+  .cv-timeline.is-plain .cv-dot {
+    display: none;
+  }
+
+  .cv-step:last-child::before {
+    display: none;
+  }
+
+  .cv-when {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    text-align: right;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+  }
+
+  /* The dot follows the year in the line but takes no width: its margins
+     cancel its 9px, so the year still ends at the gutter's edge and the
+     dot's centre lands on --rail. Raised so its centre sits half a capital
+     height above the baseline, the middle of the digits. */
+  .cv-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-left: calc(var(--gap) / 2 - 4.5px);
+    margin-right: calc(-1 * (var(--gap) / 2 + 4.5px));
+    vertical-align: 0.07em;
+    vertical-align: calc(0.5cap - 4.5px);
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--fg-muted);
+  }
+
+  .cv-step.is-current .cv-when {
+    color: var(--accent);
+  }
+
+  .cv-step.is-current .cv-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Prototype: Gantt. Wider than the text column where the screen allows,
+     centred on it. A row is a summary: the label on the left, the track on
+     the right with the bars, milestones and note; it opens to the body. */
+  .cv-gantt {
+    display: none;
+    --label: 13rem;
+  }
+
+  .cv[data-timeline~='gantt'] .cv-gantt {
+    display: block;
+    width: min(64rem, calc(100vw - 2 * var(--space-2)));
+    margin-left: calc(50% - min(32rem, 50vw - var(--space-2)));
+  }
+
+  .cv[data-timeline~='gantt'] .cv-timeline[data-list] {
+    display: none;
+  }
+
+  .cv-gantt-axis,
+  .cv-row summary {
+    display: grid;
+    grid-template-columns: var(--label) 1fr;
+    column-gap: var(--space-2);
+  }
+
+  .cv-gantt-scale {
+    position: relative;
+    height: 1.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+  }
+
+  .cv-gantt-year {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+  }
+
+  /* Which years are labelled depends on the room: the build marks every
+     third year as a fallback, the script decides from the actual width. */
+  .cv-gantt-year.is-minor {
+    display: none;
+  }
+
+  .cv-gantt-nowpill {
+    position: absolute;
+    top: -0.1rem;
+    left: var(--now);
+    transform: translateX(-50%);
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .cv-gantt-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv-row summary {
+    list-style: none;
+    cursor: pointer;
+    align-items: stretch;
+  }
+
+  .cv-row summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .cv-row summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .cv-row-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.55rem 0;
+    min-width: 0;
+  }
+
+  .cv-row-name {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .cv-row-name::before {
+    content: '';
+    display: inline-block;
+    width: 0.38em;
+    height: 0.38em;
+    margin: 0 0.5em 0.12em 0.05em;
+    border-right: 1.5px solid var(--fg-muted);
+    border-bottom: 1.5px solid var(--fg-muted);
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+
+  .cv-row[open] .cv-row-name::before {
+    transform: rotate(45deg);
+  }
+
+  .cv-row-meta {
+    padding-left: 0.93em;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* One faint line per year, and the gold line at now. */
+  .cv-row-track {
+    position: relative;
+    min-height: 3rem;
+    background-image: repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 55%, transparent) 0 1px,
+      transparent 1px calc(100% / var(--years))
+    );
+  }
+
+  .cv-row-track::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--now);
+    width: 1px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .cv-bar {
+    position: absolute;
+    top: 50%;
+    height: 1.15rem;
+    transform: translateY(-50%);
+    background: #2a3328;
+    border: 1px solid #3b4a39;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .cv-bar.is-first {
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+  }
+
+  .cv-bar.is-last {
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+  }
+
+  .cv-bar.is-light {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  .cv-row.is-ongoing .cv-bar {
+    background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--bg));
+  }
+
+  .cv-row.is-ongoing .cv-bar.is-light {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  .cv-row summary:hover .cv-bar,
+  .cv-row[open] .cv-bar {
+    border-color: var(--accent);
+  }
+
+  .cv-milestone {
+    position: absolute;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--bg);
+    border: 1px solid var(--accent);
+  }
+
+  .cv-row-note {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cv-row-note.is-after {
+    left: calc(var(--end) + 0.6rem);
+    max-width: calc(100% - var(--end) - 0.6rem);
+  }
+
+  .cv-row-note.is-before {
+    right: calc(100% - var(--start) + 0.6rem);
+    max-width: calc(var(--start) - 0.6rem);
+    text-align: right;
+  }
+
+  .cv-row-body {
+    max-width: 38rem;
+    margin: 0.25rem 0 var(--space-3) calc(var(--label) + var(--space-2));
+  }
+
+  .cv-row-body p {
+    margin: var(--space-1) 0 0;
+  }
+
+  .cv-row-periods {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+  }
+
+  .cv-row-periods li {
+    color: var(--fg-muted);
+  }
+
+  .cv-row-body .cv-job + .cv-job {
+    margin-top: var(--space-3);
+  }
+
+  /* A phone: the chart scrolls sideways at 3rem a year, under a slim
+     company column that stays put. It opens at now (see the script), and
+     swiping toward the start goes back in time. An opened row's text stays
+     the width of the screen. */
+  @media (max-width: 48rem) {
+    /* Edge to edge: the column's width plus the page's side padding. Not
+       100vw, which counts a classic scrollbar and would overflow the page.
+       As a container, the chart lets an opened row's text measure it. */
+    .cv[data-timeline~='gantt'] .cv-gantt {
+      --label: 11rem;
+      width: calc(100% + 2 * var(--space-2));
+      margin-left: calc(-1 * var(--space-2));
+      container-type: inline-size;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    .cv-gantt-axis,
+    .cv-row summary {
+      grid-template-columns: var(--label) calc(var(--years) * 3rem);
+      column-gap: 0.75rem;
+      width: max-content;
+      /* Room after now for the Now pill, inside the rows. */
+      margin-right: 2.5rem;
+    }
+
+    .cv-gantt-axis > span:first-child,
+    .cv-row-label {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      padding-left: var(--space-2);
+      background: var(--bg);
+    }
+
+    /* The bars fade out under the column instead of being cut. */
+    .cv-row-label::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -0.75rem;
+      width: 0.75rem;
+      background: linear-gradient(to right, var(--bg), transparent);
+    }
+
+    .cv-row-name {
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cv-row-meta {
+      display: none;
+    }
+
+    .cv-gantt-year {
+      transform: translateX(0.3rem);
+    }
+
+    .cv-gantt-nowpill {
+      transform: none;
+    }
+
+    .cv-row-track {
+      min-height: 2.75rem;
+    }
+
+    /* A row is as wide as the chart, so its text can stay pinned to the
+       left edge however far the chart has scrolled. */
+    .cv-gantt-rows {
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .cv-row-body {
+      position: sticky;
+      left: 0;
+      width: 100cqw;
+      margin: 0.25rem 0 var(--space-3);
+      padding-inline: var(--space-2);
+    }
+  }
+
+  /* Print: the list, not the chart. A closed row prints nothing. */
+  @media print {
+    .cv[data-timeline~='gantt'] .cv-gantt {
+      display: none;
+    }
+
+    .cv[data-timeline~='gantt'] .cv-timeline[data-list] {
+      display: block;
+    }
+  }
+
+  /* Prototype: sticky. */
+  .cv[data-timeline~='sticky'] [data-list] .cv-when {
+    position: sticky;
+    top: var(--space-3);
+  }
+
+  .cv-when,
+  .cv-dot {
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .cv-entry + .cv-entry {
+    margin-top: var(--space-3);
+  }
+
+  .cv-pairs {
+    margin: 0;
+  }
+
+  .cv-pairs div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-2);
+    padding: 0.2rem 0;
+  }
+
+  .cv-pairs dt {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+    padding-top: 0.15rem;
+  }
+
+  .cv-pairs dd {
+    margin: 0;
+  }
+
+  /* A phone has no room for the gutter: the years sit above each entry. */
+  @media (max-width: 34rem) {
+    .cv-step {
+      grid-template-columns: 1fr;
+    }
+
+    .cv-step::before,
+    .cv-dot {
+      display: none;
+    }
+
+    .cv-when,
+    .cv[data-timeline~='sticky'] [data-list] .cv-when {
+      position: static;
+      text-align: left;
+      padding: 0 0 0.2rem;
+    }
+
+    .cv-pairs div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  /* Print: every year beside its own entry, whatever the screen was doing.
+     Sticky positions would otherwise carry over from where the page was
+     scrolled. No highlight, no timeline marks and no switcher on paper. */
+  @media print {
+    .cv[data-timeline~='sticky'] [data-list] .cv-when {
+      position: relative;
+      top: auto;
+    }
+
+    .cv-step.is-current .cv-when {
+      color: var(--fg-muted);
+    }
+
+    /* On paper the years and the text are parted by the gap alone: no
+       dots, and no line to join them. */
+    .cv-dot,
+    .cv-step::before {
+      display: none;
+    }
+
+    .cv-view {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Printed or saved as PDF: white paper, dark ink, no site chrome. Only this
+     page loads this stylesheet, so the rest of the site prints as before. */
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm 16mm;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --fg: #1c211b;
+      --fg-muted: #4a5049;
+      --fg-faint: #6b7169;
+      --border: #d5d8d2;
+      --link: #1c211b;
+      --accent: #8a7356;
+    }
+
+    html {
+      font-size: 10pt;
+      line-height: 1.45;
+    }
+
+    /* The site header's name is the PDF's name. */
+    .site-header nav,
+    .site-footer {
+      display: none;
+    }
+
+    .site-header {
+      max-width: none;
+      padding: 0;
+    }
+
+    .site-header .brand {
+      font-size: 1.6rem;
+    }
+
+    main {
+      max-width: none;
+      padding: 0;
+    }
+
+    .cv a {
+      text-decoration: none;
+    }
+
+    .cv-section h2 {
+      margin: 1.2rem 0 0.6rem;
+      break-after: avoid;
+    }
+
+    .cv-step {
+      padding-bottom: 0.8rem;
+    }
+
+    .cv-when {
+      position: static;
+    }
+
+    .cv h3,
+    .cv-subrole {
+      break-after: avoid;
+    }
+
+    .cv p {
+      orphans: 2;
+      widows: 2;
+    }
+  }
+</style>

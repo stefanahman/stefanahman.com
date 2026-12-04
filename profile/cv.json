@@ -1,0 +1,613 @@
+{
+  "name": "Stefan Åhman",
+  "title": "Software Engineer, full stack and AI",
+  "contact": [
+    {
+      "label": "linkedin.com/in/stefanahman",
+      "url": "https://www.linkedin.com/in/stefanahman/"
+    },
+    {
+      "label": "github.com/stefanahman",
+      "url": "https://github.com/stefanahman"
+    }
+  ],
+  "about": [
+    [
+      {
+        "id": "summary-years",
+        "text": "I've built products end to end for twelve years, from healthcare systems at ApoEx to AI pipelines at Bardo."
+      },
+      {
+        "id": "summary-llm",
+        "text": "Since 2025 I've worked with LLMs in production, and coding agents are part of how I work every day."
+      }
+    ],
+    [
+      {
+        "id": "summary-teams",
+        "text": "I do my best work in small, open-minded teams close to the product, where I get to touch the whole stack."
+      }
+    ],
+    [
+      {
+        "id": "summary-location",
+        "text": "Based in Stockholm, often working from France and Italy. Open to hybrid and remote roles."
+      }
+    ],
+    [
+      {
+        "id": "free-time",
+        "evidence": false,
+        "text": "In my free time, I enjoy riding my motorcycle, eating like a gourmand, working out, photography, being in nature, learning new things and personal growth in men's circles."
+      }
+    ]
+  ],
+  "experience": [
+    {
+      "id": "bardo",
+      "company": "Bardo",
+      "url": "https://www.linkedin.com/company/bardotechnology/",
+      "role": "Software Engineer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Hybrid",
+      "periods": [
+        {
+          "form": "Full time",
+          "from": "2025-09",
+          "to": null
+        },
+        {
+          "form": "Contract",
+          "from": "2025-03",
+          "to": "2025-08"
+        }
+      ],
+      "note": "Event-driven pipeline from invoices to emission data, with LLM steps",
+      "paragraphs": [
+        [
+          {
+            "id": "bardo-company",
+            "text": "Bardo is an AI climate-tech startup that builds audit-ready carbon footprint inventories."
+          },
+          {
+            "id": "bardo-product",
+            "text": "Reasoning AI agents read invoices and ERP data, climate specialists review the result, and every figure traces back to its source document."
+          }
+        ],
+        [
+          {
+            "id": "bardo-pipeline",
+            "text": "I work on the event-driven pipeline that turns invoices into emission data, with LLM steps for extraction and classification."
+          },
+          {
+            "id": "bardo-llm",
+            "text": "I moved those steps to the Vercel AI SDK with structured outputs, cached model results, and set up monitoring and deploys on Azure."
+          },
+          {
+            "id": "bardo-tools",
+            "text": "I've also built internal tools, worked on the agent harness, and helped the team bring AI into its development process."
+          }
+        ]
+      ],
+      "stack": [
+        "TypeScript",
+        "Next.js",
+        "MongoDB",
+        "Redis",
+        "RabbitMQ",
+        "Vercel AI SDK",
+        "Azure",
+        "Claude Code"
+      ]
+    },
+    {
+      "id": "vi",
+      "company": "Voyage Intérieur",
+      "url": "https://www.linkedin.com/company/113146206/",
+      "role": "Founding Engineer",
+      "workplace": "Remote",
+      "periods": [
+        {
+          "form": "Part time",
+          "from": "2025-10",
+          "to": null
+        }
+      ],
+      "note": "Identity pipeline, guest app and an agentic onboarding workflow",
+      "paragraphs": [
+        [
+          {
+            "id": "vi-studio",
+            "text": "I build the digital craft behind Voyage Intérieur, a studio that composes audio rituals and meditations for hotels, organisations and individuals."
+          },
+          {
+            "id": "vi-work",
+            "text": "I built the pipeline that reads a place or organisation's identity and translates it into its own world, the app that guests unlock, and the artefacts that make the physical entry point tactile."
+          }
+        ],
+        [
+          {
+            "id": "vi-onboarding",
+            "text": "I also built the agentic workflow that onboards a new property, from a Linear issue to a draft ready for review."
+          }
+        ]
+      ],
+      "stack": [
+        "Next.js",
+        "Agentic AI development"
+      ]
+    },
+    {
+      "id": "devbox",
+      "company": "Devbox",
+      "url": "https://www.linkedin.com/company/devbox-stockholm/",
+      "role": "Software Engineer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Remote",
+      "periods": [
+        {
+          "form": "Consultant",
+          "from": "2025-09",
+          "to": null
+        },
+        {
+          "form": "Full time",
+          "from": "2022-06",
+          "to": "2025-08"
+        }
+      ],
+      "note": "Software engineering consultant",
+      "paragraphs": []
+    },
+    {
+      "id": "hemnet",
+      "company": "Hemnet",
+      "url": "https://www.linkedin.com/company/hemnet/",
+      "role": "Software Engineer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Hybrid",
+      "periods": [
+        {
+          "form": "Contract",
+          "from": "2024-08",
+          "to": "2025-04"
+        }
+      ],
+      "note": "B2B platform for real estate agents",
+      "paragraphs": [
+        [
+          {
+            "id": "hemnet-work",
+            "text": "Worked in the B2B team, developing and maintaining the platform for real estate agents."
+          }
+        ]
+      ],
+      "stack": [
+        "React",
+        "Node.js",
+        "NestJS",
+        "AWS"
+      ]
+    },
+    {
+      "id": "savant",
+      "company": "Savant",
+      "url": "https://www.savants.com/",
+      "role": "Software Engineer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Hybrid",
+      "periods": [
+        {
+          "form": "Contract",
+          "from": "2022-11",
+          "to": "2024-08"
+        }
+      ],
+      "note": "Food and beverage app, frontend and backend",
+      "paragraphs": [
+        [
+          {
+            "id": "savant-app",
+            "text": "As a consultant on a food and beverage mobile app platform, I was instrumental in developing both the frontend and backend."
+          },
+          {
+            "id": "savant-ui",
+            "text": "In close collaboration with the product owner and designer, I crafted an intuitive and engaging UI."
+          },
+          {
+            "id": "savant-backend",
+            "text": "Additionally, I took on critical backend responsibilities, including API integration, database design, data modeling, internal CMS development, and infrastructure setup, ensuring a seamless, scalable, and user-centric app experience."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "apoex-system",
+      "company": "ApoEx System AB",
+      "role": "Software Engineer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Remote",
+      "periods": [
+        {
+          "form": "Contract",
+          "from": "2022-09",
+          "to": "2023-09"
+        }
+      ],
+      "note": "Journal system for veterinarians, in sync with Jordbruksverket",
+      "paragraphs": [
+        [
+          {
+            "id": "apoex-system-link",
+            "text": "Lead developer and maintainer of the journal system Link, with the core functionality to serve as the journal system for veterinarians in Sweden."
+          },
+          {
+            "id": "apoex-system-maintenance",
+            "text": "While maintaining the system, such as being compliant with the Swedish law, implementing security updates, I was also responsible for the development of new features, taking care of and improving background jobs."
+          }
+        ],
+        [
+          {
+            "id": "apoex-system-integration",
+            "text": "Building an integration with Jordbruksverket, the Swedish Board of Agriculture, to be able to keep the data up to date and in sync with the national database."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "career-break",
+      "kind": "break",
+      "company": "Exploring the world",
+      "location": "Not Stockholm, Sweden",
+      "workplace": "Remote",
+      "periods": [
+        {
+          "form": "Full time",
+          "from": "2022-01",
+          "to": "2022-06"
+        }
+      ],
+      "note": "Seeing the world",
+      "paragraphs": [
+        [
+          {
+            "id": "career-break-text",
+            "text": "After more than 7 years at my first workplace it is now time for me to go out and see the world. I'm not sure where I'm going or for how long. One thing for sure is that I want some contrast in life, see what's on the other side of the planet."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "apoex-lead",
+      "company": "ApoEx",
+      "url": "https://www.linkedin.com/company/apoex-ab",
+      "role": "Tech Lead",
+      "location": "Stockholm, Sweden",
+      "workplace": "Hybrid",
+      "periods": [
+        {
+          "form": "Full time",
+          "from": "2018-09",
+          "to": "2022-01"
+        }
+      ],
+      "note": "Moved applications to Google Cloud and Kubernetes",
+      "paragraphs": [
+        [
+          {
+            "id": "apoex-lead-vision",
+            "text": "Lead the technical vision within the team and support developers in technical decision making."
+          },
+          {
+            "id": "apoex-migration",
+            "text": "Responsible for migrating multiple full scale applications to Google Cloud and Kubernetes from an on-premise setup."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "apoex-dev",
+      "company": "ApoEx",
+      "url": "https://www.linkedin.com/company/apoex-ab",
+      "role": "Full Stack Developer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Hybrid",
+      "periods": [
+        {
+          "form": "Full time",
+          "from": "2014-09",
+          "to": "2022-01"
+        }
+      ],
+      "note": "Compounding and dose dispensing systems for Swedish healthcare",
+      "paragraphs": [
+        [
+          {
+            "id": "apoex-compounding",
+            "text": "Lead developer for a system handling cytostatic/sterile extempore compounding within Sweden. With multiple integrations to multiple journal systems and support for order management, logistics, data analytics and invoicing for preparations as well as remainders."
+          }
+        ],
+        [
+          {
+            "id": "apoex-dose",
+            "text": "Lead developer for a system handling dose dispensing within inpatient care within Sweden. Integrations to multiple journal systems and support for invoicing, logistics, data analytics per patient."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "audioapps",
+      "company": "AudioApps",
+      "url": "https://www.linkedin.com/company/audioapps",
+      "role": "Android Developer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Remote",
+      "periods": [
+        {
+          "form": "Freelance",
+          "from": "2012-02",
+          "to": "2014-09"
+        }
+      ],
+      "note": "Audio guide for museums, using QR codes",
+      "paragraphs": [
+        [
+          {
+            "id": "audioapps-work",
+            "text": "We developed an audio guide for museums and exhibitions. By using QR codes, people could listen to an audio description of the piece of art in front of them."
+          }
+        ]
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "owl",
+      "name": "owl",
+      "url": "https://github.com/stefanahman/owl",
+      "text": "A terminal UI that turns a pull request, a Linear issue or a project into a workspace: a git worktree, a window in tmux, herdr or cmux, and Claude Code inside it. It runs on mux, my Go interface over those multiplexers for coding agents.",
+      "stack": [
+        "Go",
+        "Bubble Tea",
+        "Claude Code"
+      ],
+      "link": {
+        "text": "mux",
+        "url": "https://github.com/stefanahman/mux"
+      }
+    },
+    {
+      "id": "mcp-defer",
+      "name": "mcp-defer",
+      "url": "https://github.com/stefanahman/mcp-defer",
+      "text": "Starts MCP servers on their first tool call instead of at session start, so a slow server, or one that asks for a credential, costs nothing in the sessions that never use it. Ships as a Homebrew cask.",
+      "stack": [
+        "Go",
+        "Model Context Protocol",
+        "Homebrew"
+      ]
+    },
+    {
+      "id": "eden",
+      "name": "eden",
+      "url": "https://github.com/stefanahman/eden",
+      "text": "Keeps one environment across macOS and Arch Linux: a public engine, with private configs grafted on top, including MCP servers and Claude Code settings.",
+      "stack": [
+        "Shell",
+        "GNU Stow"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "category": "AI",
+      "items": [
+        {
+          "name": "LLM APIs",
+          "rating": "s-ai-agents"
+        },
+        {
+          "name": "structured outputs",
+          "rating": "s-tool-calling"
+        },
+        {
+          "name": "tool calling",
+          "rating": "s-tool-calling"
+        },
+        {
+          "name": "embeddings and vector search",
+          "rating": "s-embeddings"
+        },
+        {
+          "name": "agentic workflows",
+          "rating": "s-ai-agents"
+        },
+        {
+          "name": "agent harnesses",
+          "rating": "s-agent-harness"
+        },
+        {
+          "name": "MCP servers",
+          "rating": "s-mcp"
+        }
+      ]
+    },
+    {
+      "category": "Programming",
+      "items": [
+        {
+          "name": "TypeScript",
+          "rating": "s-web"
+        },
+        {
+          "name": "Ruby",
+          "rating": "s-ruby"
+        },
+        {
+          "name": "Go",
+          "rating": "s-go"
+        },
+        {
+          "name": "Rust",
+          "rating": "s-rust"
+        },
+        {
+          "name": "Python",
+          "rating": "s-python"
+        }
+      ]
+    },
+    {
+      "category": "Frameworks",
+      "items": [
+        {
+          "name": "Next.js",
+          "rating": "s-web"
+        },
+        {
+          "name": "React",
+          "rating": "s-web"
+        },
+        {
+          "name": "Node.js",
+          "rating": "s-node"
+        },
+        {
+          "name": "Ruby on Rails",
+          "rating": "s-rails"
+        },
+        {
+          "name": "NestJS",
+          "rating": "s-nestjs"
+        },
+        {
+          "name": "React Native",
+          "rating": "s-react-native"
+        },
+        {
+          "name": "Tailwind",
+          "rating": "s-tailwind"
+        }
+      ]
+    },
+    {
+      "category": "Data",
+      "items": [
+        {
+          "name": "PostgreSQL",
+          "rating": "s-postgres"
+        },
+        {
+          "name": "MongoDB",
+          "rating": "s-mongodb"
+        },
+        {
+          "name": "Redis",
+          "rating": "s-redis"
+        },
+        {
+          "name": "RabbitMQ",
+          "rating": "s-rabbitmq"
+        },
+        {
+          "name": "SQLite",
+          "rating": "s-sqlite"
+        },
+        {
+          "name": "Prisma",
+          "rating": null
+        },
+        {
+          "name": "Drizzle",
+          "rating": null
+        }
+      ]
+    },
+    {
+      "category": "Infra",
+      "items": [
+        {
+          "name": "Docker",
+          "rating": "s-docker"
+        },
+        {
+          "name": "GitHub Actions",
+          "rating": "s-cicd"
+        },
+        {
+          "name": "Vercel",
+          "rating": "s-vercel"
+        },
+        {
+          "name": "Supabase",
+          "rating": null
+        },
+        {
+          "name": "Google Cloud",
+          "rating": "s-gcp"
+        },
+        {
+          "name": "AWS",
+          "rating": "s-aws"
+        },
+        {
+          "name": "Azure",
+          "rating": "s-azure"
+        },
+        {
+          "name": "Kubernetes",
+          "rating": "s-kubernetes"
+        },
+        {
+          "name": "Terraform",
+          "rating": "s-terraform"
+        },
+        {
+          "name": "Cloudflare",
+          "rating": null
+        }
+      ]
+    },
+    {
+      "category": "Practices",
+      "items": [
+        {
+          "name": "CI/CD on every project",
+          "rating": "s-cicd"
+        },
+        {
+          "name": "security by default",
+          "rating": "s-security"
+        },
+        {
+          "name": "automated tests",
+          "rating": "s-testing"
+        },
+        {
+          "name": "small reviewable pull requests",
+          "rating": null
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "kth",
+      "school": "KTH Royal Institute of Technology",
+      "url": "https://www.kth.se/social/program/cinte/",
+      "role": "Student",
+      "location": "Stockholm, Sweden",
+      "workplace": "Hybrid",
+      "from": "2009-09",
+      "to": "2014-09",
+      "text": "Degree Program in Information and Communication Technology, Master's Program, Software Engineering of Distributed Systems."
+    }
+  ],
+  "languages": [
+    {
+      "id": "lang-swedish",
+      "language": "Swedish",
+      "level": "native"
+    }
+  ]
+}
