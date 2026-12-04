@@ -15,3 +15,12 @@ i hope this was helpful
 thanks for reading
 # "X is real" predicate: empty AI emphasis. Use a concrete verb, found fresh.
 /\b(is|are) real[.,;]/i
+# Rule 7: vague hype adjectives. Say why a thing is good with a concrete detail.
+/\bseamless(ly)?\b/i
+/\brobust\b/i
+/\bpowerful\b/i
+/\belegant(ly)?\b/i
+/\bblazing(ly)? fast\b/i
+/\bdelightful\b/i
+/\bmagical\b/i
+/\bworld-class\b/i

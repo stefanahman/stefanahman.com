@@ -1,9 +1,11 @@
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getPublishedWriting } from '../lib/content';
+import cv from '../../profile/cv.json';
 import type { APIContext } from 'astro';
 
-// The one sentence here that no page says. Stefan's wording: edit it in place.
-const DIRECTION = "I'm a software engineer, growing into agent architecture.";
+// My direction, from the CV's title, so llms.txt and /cv say the same.
+// Stefan's wording: edit the title in profile/cv.json.
+const DIRECTION = `I'm a ${cv.title.charAt(0).toLowerCase()}${cv.title.slice(1)}.`;
 
 // llms.txt (llmstxt.org): an H1, a blockquote summary, then H2 lists of
 // `- [name](url): notes`. Built from the content collection so a published

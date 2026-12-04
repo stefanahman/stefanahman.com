@@ -198,7 +198,11 @@ export function cvToProfile(cv, statements) {
     const where = [job.location, job.workplace.toLowerCase()].filter(Boolean).join(', ');
     const periods = job.periods.map((period) => `${period.form.toLowerCase()} ${periodWords(period)}`).join(', ');
     add(`${job.id}-role`, `${who}, ${where}: ${periods}.`);
-    for (const chunk of job.paragraphs.flat()) if (chunk.evidence !== false) add(chunk.id, `At ${job.company}: ${chunk.text}`);
+    // A line names its company, so a quote stands on its own. A line that
+    // starts with the company's name needs no prefix; a name further in
+    // does not count, since it may be about something else.
+    const about = (text) => (text.startsWith(job.company) ? text : `At ${job.company}: ${text}`);
+    for (const chunk of job.paragraphs.flat()) if (chunk.evidence !== false) add(chunk.id, about(chunk.text));
     if (job.stack?.length) add(`${job.id}-stack`, `Stack at ${job.company}: ${job.stack.join(', ')}.`);
   }
 
