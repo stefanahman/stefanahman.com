@@ -85,7 +85,13 @@
           },
           {
             "id": "bardo-tools",
-            "text": "I built internal tools, worked on the agent harness, and helped the team bring AI into its development process."
+            "text": "I built internal tools and worked on the agent harness."
+          }
+        ],
+        [
+          {
+            "id": "bardo-ai-dev",
+            "text": "I built how the team develops with AI: an agent that reviews every pull request in a sandbox with no access to secrets, and shared skills that open pull requests and bring in the right reviewers."
           }
         ]
       ],
