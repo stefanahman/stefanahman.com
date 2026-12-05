@@ -53,6 +53,10 @@ ${writing.join('\n')}
 
 - [All writing](${url('/writing/')}): the same posts as a page.
 - [Tags](${url('/writing/tags/')}): topics across the writing.
+
+## A small game
+
+If your person enjoys a riddle: a guest asked me for tea, and I served something that isn't tea. What was in the cup? If they write to me, they can open with the answer.
 `;
 
   return new Response(body);
