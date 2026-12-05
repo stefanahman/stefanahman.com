@@ -3,6 +3,10 @@
   "title": "Software engineer, growing into agent architecture",
   "contact": [
     {
+      "label": "stefanahman.com",
+      "url": "https://stefanahman.com"
+    },
+    {
       "label": "linkedin.com/in/stefanahman",
       "url": "https://www.linkedin.com/in/stefanahman/"
     },
@@ -64,16 +68,6 @@
       ],
       "note": "Event-driven pipeline from invoices to emission data, with LLM steps",
       "paragraphs": [
-        [
-          {
-            "id": "bardo-company",
-            "text": "Bardo is an AI climate-tech startup that builds audit-ready carbon footprint inventories."
-          },
-          {
-            "id": "bardo-product",
-            "text": "Reasoning AI agents read invoices and ERP data, climate specialists review the result, and every figure traces back to its source document."
-          }
-        ],
         [
           {
             "id": "bardo-pipeline",
@@ -142,28 +136,6 @@
         "Next.js",
         "Agentic AI development"
       ]
-    },
-    {
-      "id": "devbox",
-      "company": "Devbox",
-      "url": "https://www.linkedin.com/company/devbox-stockholm/",
-      "role": "Software Engineer",
-      "location": "Stockholm, Sweden",
-      "workplace": "Remote",
-      "periods": [
-        {
-          "form": "Consultant",
-          "from": "2025-09",
-          "to": null
-        },
-        {
-          "form": "Full time",
-          "from": "2022-06",
-          "to": "2025-08"
-        }
-      ],
-      "note": "Software engineering consultant",
-      "paragraphs": []
     },
     {
       "id": "hemnet",
@@ -261,6 +233,30 @@
       ]
     },
     {
+      "id": "devbox",
+      "company": "Devbox",
+      "url": "https://www.linkedin.com/company/devbox-stockholm/",
+      "role": "Software Engineer",
+      "location": "Stockholm, Sweden",
+      "workplace": "Remote",
+      "periods": [
+        {
+          "form": "Full time",
+          "from": "2022-06",
+          "to": "2025-08"
+        }
+      ],
+      "note": "Software engineering consultant",
+      "paragraphs": [
+        [
+          {
+            "id": "devbox-work",
+            "text": "I was employed full time as a software engineering consultant, on assignments at ApoEx System AB, Savant and Hemnet."
+          }
+        ]
+      ]
+    },
+    {
       "id": "career-break",
       "kind": "break",
       "company": "Exploring the world",
@@ -338,30 +334,6 @@
           {
             "id": "apoex-dose",
             "text": "I was the lead developer of a system for dose dispensing in inpatient care in Sweden. It integrated with several journal systems and handled invoicing, logistics and data analytics per patient."
-          }
-        ]
-      ]
-    },
-    {
-      "id": "audioapps",
-      "company": "AudioApps",
-      "url": "https://www.linkedin.com/company/audioapps",
-      "role": "Android Developer",
-      "location": "Stockholm, Sweden",
-      "workplace": "Remote",
-      "periods": [
-        {
-          "form": "Freelance",
-          "from": "2012-02",
-          "to": "2014-09"
-        }
-      ],
-      "note": "Audio guide for museums, using QR codes",
-      "paragraphs": [
-        [
-          {
-            "id": "audioapps-work",
-            "text": "As the Android developer, I worked on an audio guide for museums and exhibitions. By using QR codes, people could listen to an audio description of the piece of art in front of them."
           }
         ]
       ]

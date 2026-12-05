@@ -34,7 +34,7 @@ test('the Gantt has one row per company, newest start first, on one axis', () =>
   const { rows, years, now } = ganttRows(cv.experience, new Date(2026, 11, 4));
   assert.deepEqual(rows.slice(0, 3).map((row) => row.company), ['Voyage Intérieur', 'Bardo', 'Hemnet']);
   assert.equal(rows.filter((row) => row.company === 'Devbox').length, 1);
-  assert.equal(years[0].year, 2012);
+  assert.equal(years[0].year, 2014);
   assert.deepEqual(years.filter((y) => y.current).map((y) => [y.year, y.minor]), [[2026, false]]);
   for (const row of rows) {
     assert.ok(row.start >= 0 && row.end <= 100 && row.start < row.end, row.company);
@@ -48,9 +48,8 @@ test('a change inside a company is a milestone, and consulting is a light stretc
   assert.deepEqual(byName.get('ApoEx').milestones.map((m) => [m.label, m.date]), [['Tech Lead', '2018-09']]);
   assert.equal(byName.get('ApoEx').segments.length, 1);
   assert.deepEqual(byName.get('Bardo').milestones.map((m) => m.label), ['Full time']);
-  const devbox = byName.get('Devbox').segments;
-  assert.deepEqual(devbox.map((segment) => segment.light), [false, true]);
-  assert.equal(devbox[0].end, devbox[1].start);
+  assert.deepEqual(byName.get('Voyage Intérieur').segments.map((segment) => segment.light), [true]);
+  assert.deepEqual(byName.get('Devbox').segments.map((segment) => segment.light), [false]);
 });
 
 test('every period has a start, an end or null for ongoing, and ends after it starts', () => {
@@ -141,8 +140,6 @@ test('a job paragraph names its company, so a quote stands on its own', () => {
   assert.equal(byId.get('bardo-role'), 'Software Engineer at Bardo, Stockholm, Sweden, hybrid: full time since September 2025, contract from March 2025 to August 2025.');
   assert.equal(byId.get('career-break-role'), 'Career break from January 2022 to June 2022, travelling.');
   assert.equal(byId.has('career-break-text'), false);
-  assert.match(byId.get('bardo-company'), /^Bardo is an AI climate-tech startup/);
-  assert.match(byId.get('bardo-product'), /^At Bardo: Reasoning AI agents/);
   assert.equal(byId.get('lang-swedish'), 'Swedish: native.');
 });
 
@@ -166,7 +163,7 @@ test('the page text of a paragraph is its chunks joined', () => {
 
 test('the ids the fit check has always cited still exist', () => {
   const ids = new Set(cvToProfile(cv, statements).lines.map((line) => line.id));
-  for (const id of ['summary-years', 'summary-llm', 'bardo-company', 'bardo-product', 'bardo-pipeline', 'bardo-llm', 'bardo-tools', 'bardo-stack', 'vi-onboarding', 'apoex-migration', 'savant-backend', 'skills-ai', 'kth']) assert.ok(ids.has(id), id);
+  for (const id of ['summary-years', 'summary-llm', 'bardo-pipeline', 'bardo-llm', 'bardo-tools', 'bardo-stack', 'vi-onboarding', 'apoex-migration', 'savant-backend', 'skills-ai', 'kth']) assert.ok(ids.has(id), id);
 });
 
 test('the public CV holds no email address or phone number', () => {
