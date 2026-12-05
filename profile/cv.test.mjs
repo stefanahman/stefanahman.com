@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cvSkills, cvToProfile, ganttRows, groupByCompany, monthYear, paragraphText, periodText, yearRange, yearSpan, CV_LEVELS } from './cv.mjs';
+import { cvSkills, cvToProfile, formsText, ganttRows, groupByCompany, monthYear, paragraphText, periodText, yearRange, yearSpan, CV_LEVELS } from './cv.mjs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 const cv = read('./cv.json');
@@ -98,6 +98,12 @@ test('a period written without "to" counts as ongoing everywhere', () => {
   const { rows, now } = ganttRows([{ id: 'x', company: 'X', role: 'R', paragraphs: [], periods: [{ form: 'Full time', from: '2025-09' }] }], new Date(2026, 11, 4));
   assert.equal(rows[0].ongoing, true);
   assert.equal(rows[0].end, now);
+});
+
+test('the kinds of employment read oldest first, each once', () => {
+  assert.equal(formsText([{ form: 'Full time', from: '2025-09' }, { form: 'Contract', from: '2025-03' }]), 'Contract, then full time');
+  assert.equal(formsText([{ form: 'Contract', from: '2024-08' }]), 'Contract');
+  assert.equal(formsText([{ form: 'Full time', from: '2014-09' }, { form: 'Full time', from: '2018-09' }]), 'Full time');
 });
 
 test('the CV shows a skill only at Intermediate or higher, or when it has no rating', () => {

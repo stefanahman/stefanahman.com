@@ -36,6 +36,13 @@ export function yearRange(periods) {
   return from === to ? from : `${from} – ${to}`;
 }
 
+// The kinds of employment over a job's periods, oldest first and each once:
+// "Contract", or "Contract, then full time".
+export function formsText(periods) {
+  const forms = [...periods].sort((a, b) => a.from.localeCompare(b.from)).map((period) => period.form);
+  return [...new Set(forms)].map((form, i) => (i === 0 ? form : form.toLowerCase())).join(', then ');
+}
+
 // The first and last year as numbers; `to` is null while it is ongoing.
 export function yearSpan(periods) {
   return {
