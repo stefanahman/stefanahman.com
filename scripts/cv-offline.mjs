@@ -6,9 +6,9 @@
 // The private parts live in .local/cv/ (gitignored), one HTML file each:
 //   contact.html       <li> items, added to the contact links
 //   availability.html  a <p>, added under the contact links
-//   projects.html      what replaces the side projects list
 // The page marks where each goes: <template data-private="NAME"> for an
-// addition, data-offline="NAME" on a section whose list is replaced.
+// addition, data-offline="NAME" on a section whose list is replaced (none
+// does today).
 // Output, also in .local/: Stefan-Ahman-CV.html and Stefan-Ahman-CV.pdf.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
