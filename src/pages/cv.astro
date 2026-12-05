@@ -40,6 +40,7 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
   <article class="cv" data-timeline="gantt">
     <header class="cv-header">
       <h1>{cv.title}</h1>
+      <button type="button" class="cv-print" hidden>Save as PDF</button>
       <ul class="cv-contact">
         <template data-private="contact"></template>
         {cv.contact.map((link) => <li><a href={link.url}>{link.label}</a></li>)}
@@ -323,6 +324,14 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
   setView(saved === 'sticky' ? 'sticky' : 'gantt');
   document.fonts.ready.then(() => (article.dataset.timeline === 'sticky' ? measureList() : (layoutTimeline(), showNow())));
 
+  // Save as PDF opens the browser's print dialog; the print styles below
+  // make the page a white A4 CV. It needs JavaScript, so it shows only then.
+  const print = document.querySelector<HTMLElement>('.cv-print');
+  if (print) {
+    print.hidden = false;
+    print.addEventListener('click', () => window.print());
+  }
+
   if (switcher) {
     switcher.hidden = false;
     for (const button of switcher.querySelectorAll<HTMLElement>('[data-view]')) {
@@ -357,6 +366,38 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     .cv-contact {
       display: flex;
     }
+  }
+
+  /* Save as PDF, under the title, in the small capitals of the view switch. */
+  .cv-print {
+    margin-top: var(--space-2);
+    padding: 0 0 0.1rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    box-shadow: inset 0 -1px 0 var(--border);
+    cursor: pointer;
+    transition: color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cv-print[hidden] {
+    display: none;
+  }
+
+  .cv-print:hover {
+    color: var(--fg);
+    box-shadow: inset 0 -1px 0 var(--accent);
+  }
+
+  .cv-print:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   /* Experience's heading carries the view switch on its right, in the
@@ -966,7 +1007,8 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
       display: none;
     }
 
-    .cv-view {
+    .cv-view,
+    .cv-print {
       display: none;
     }
   }
