@@ -15,13 +15,15 @@
 // JavaScript.
 // Printed, the page becomes a white A4 page.
 //
-// The <template data-private> slot and the data-offline section are where
-// scripts/cv-offline.mjs puts the private parts for the offline CV. A
-// template renders nothing, so the public page carries no trace of them.
+// The <template data-private> slots are where scripts/cv-offline.mjs puts
+// the private parts for the offline CV. A template renders nothing, so the
+// public page carries no trace of them. The side projects stay in cv.json as
+// evidence for the fit check, but the page leaves them to GitHub, where they
+// are pinned.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import cv from '../../profile/cv.json';
 import statements from '../../profile/statements.json';
-import { cvSkills, ganttRows, groupByCompany, monthYear, paragraphText, periodText, yearRange } from '../../profile/cv.mjs';
+import { cvSkills, formsText, ganttRows, groupByCompany, monthYear, paragraphText, periodText, yearRange } from '../../profile/cv.mjs';
 
 type Chunk = { id: string; text: string };
 
@@ -115,38 +117,25 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
               <h3>
                 {step.url ? <a href={step.url}>{step.company}</a> : step.company}{step.jobs.length === 1 && step.jobs[0].role && <span class="cv-role">, {step.jobs[0].role}</span>}
               </h3>
+              {step.jobs.length === 1 && step.jobs[0].kind !== 'break' && <p class="cv-type">{formsText(step.periods)}</p>}
               {step.jobs.map((job) => (
                 <div class="cv-job">
+              {step.jobs.length === 1 && step.jobs[0].kind !== 'break' && <p class="cv-type">{formsText(step.periods)}</p>}
                   {step.jobs.length > 1 && (
                     <h4 class="cv-subrole">
                       {job.role}{yearRange(job.periods) !== yearRange(step.periods) && <span class="cv-role">, {yearRange(job.periods)}</span>}
                     </h4>
                   )}
+                  {step.jobs.length > 1 && <p class="cv-type">{formsText(job.periods)}</p>}
                   {job.paragraphs.map((paragraph: Chunk[]) => <p>{paragraphText(paragraph)}</p>)}
                   {job.stack && <p class="cv-stack">{job.stack.join(' · ')}</p>}
+                  {step.jobs.length > 1 && <p class="cv-type">{formsText(job.periods)}</p>}
                 </div>
               ))}
             </div>
           </li>
         ))}
       </ol>
-    </section>
-
-    <section class="cv-section" aria-labelledby="cv-projects" data-offline="projects">
-      <h2 id="cv-projects">Side projects</h2>
-      <ul class="cv-entries">
-        {cv.projects.map((project) => (
-          <li class="cv-entry">
-            <h3><a href={project.url}>{project.name}</a></h3>
-            <p>
-              {project.link
-                ? project.text.split(project.link.text).flatMap((part, i) => (i === 0 ? [part] : [<a href={project.link!.url}>{project.link!.text}</a>, part]))
-                : project.text}
-            </p>
-            <p class="cv-stack">{project.stack.join(' · ')}</p>
-          </li>
-        ))}
-      </ul>
     </section>
 
     <section class="cv-section" aria-labelledby="cv-skills">
@@ -480,8 +469,7 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     font-size: 1rem;
   }
 
-  .cv-what p,
-  .cv-entry p {
+  .cv-what p {
     margin: var(--space-1) 0 0;
   }
 
@@ -501,8 +489,7 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
      the line as it sticks. The year and the company name share a baseline,
      and the dot is centred on the digits, so nothing depends on the font's
      metrics. */
-  .cv-timeline,
-  .cv-entries {
+  .cv-timeline {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -550,6 +537,15 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
   /* Education is one entry, not a history: its year without a dot. */
   .cv-timeline.is-plain .cv-dot {
     display: none;
+  /* The kind of employment, a small line under the company and role (or
+     under each role), in the list and on paper. */
+  .cv-what .cv-type {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+  }
+
   }
 
   .cv-step:last-child::before {
@@ -564,6 +560,15 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     font-family: var(--font-sans);
     font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+  }
+
+  /* The kind of employment, a small line under the company and role (or
+     under each role), in the list and on paper. */
+  .cv-what .cv-type {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
     color: var(--fg-muted);
   }
 
@@ -937,10 +942,6 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
     transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   }
 
-  .cv-entry + .cv-entry {
-    margin-top: var(--space-3);
-  }
-
   .cv-pairs {
     margin: 0;
   }
@@ -1035,7 +1036,7 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
 
     html {
       font-size: 10pt;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     /* The site header's name is the PDF's name. */
@@ -1067,8 +1068,25 @@ const noteSide = (row: { start: number; end: number }) => (row.start > 100 - row
       break-after: avoid;
     }
 
+    /* What stays together on paper: a short section is never split, the
+       Experience heading keeps its first entry, and an entry keeps its
+       name, its type line and its first paragraph. */
+    .cv-section:not([aria-labelledby='cv-experience']) {
+      break-inside: avoid;
+    }
+
+    .cv-section-head,
+    .cv-type {
+      break-after: avoid;
+    }
+
+
     .cv-step {
-      padding-bottom: 0.8rem;
+      padding-bottom: 0.6rem;
+    }
+
+    .cv-section-head {
+      margin: 1.2rem 0 0.6rem;
     }
 
     .cv-when {
