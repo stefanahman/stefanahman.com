@@ -19,7 +19,8 @@ body {
 
   font: 16px/1.5 'Albert Sans Variable', Avenir, 'Segoe UI', sans-serif;
   color: var(--ink);
-  background: #0d1310;
+  /* Safari paints its own strips above and below the page in this colour: the top of the wall. */
+  background: #050f10;
   color-scheme: dark;
   overflow: hidden;
 }
@@ -68,21 +69,22 @@ svg path {
 
 /* One metre on the wall is --m. The wall is 3.2 m high and fills the window.
    --bay is the wall each photograph has to itself, --loop how often the picture
-   of the wall repeats, --mid the height the photographs are centred on. */
+   of the wall repeats, --mid the height the photographs are centred on.
+   --under is how far the floor goes on below the window: see the end of this file. */
 .gallery {
   position: relative;
-  height: 100%;
+  height: calc(100% + var(--under));
   container-type: size;
   overflow: hidden;
   overflow: clip;
 }
 
 .layer {
-  --m: calc(100cqh / 3.2);
+  --tall: calc(100cqh - var(--under));
+  --m: calc(var(--tall) / 3.2);
   --bay: calc(3.6 * var(--m));
   --loop: calc(7.2 * var(--m));
   --mid: calc(1.24 * var(--m));
-  --surface: url(../assets/gallery/wide.webp);
 
   position: absolute;
   inset: 0;
@@ -150,7 +152,14 @@ header span {
   width: max-content;
   height: 100%;
   padding-inline: var(--side);
-  background: var(--surface) 0 0 / var(--loop) 100% repeat-x content-box border-box;
+  background: 0 0 / var(--loop) var(--tall) repeat-x content-box border-box;
+}
+
+/* The picture of the wall. Named here and not in a variable, which would make
+   the browser draw the wall again in every frame that --d changes. */
+.run,
+.pool::before {
+  background-image: image-set(url(../assets/gallery/wide.avif) type('image/avif'), url(../assets/gallery/wide.webp) type('image/webp'));
 }
 
 /* --d is how far away the visitor stands: 0 in front of it, 1 a bay away.
@@ -177,23 +186,45 @@ header span {
   scroll-snap-stop: always;
 }
 
-/* The spotlight of each photograph: down when you are away, up when you arrive. */
+/* The spotlight of each photograph: down when you are away, up when you arrive.
+   Both are drawn once, and only their opacity changes as you walk, so a moving
+   frame has nothing to draw. */
 .shade,
 .pool {
   position: absolute;
-  inset: 0 -8%;
+  inset: 0 -8% var(--under);
   pointer-events: none;
+  will-change: opacity;
 }
 
 .shade {
   background: radial-gradient(50% 62% at 50% 34%, rgba(4, 8, 6, 0.86), rgba(4, 8, 6, 0.5) 55%, transparent);
+  z-index: 1;
   opacity: calc(var(--d) * 0.8);
 }
 
+/* The same piece of wall once more, with the light on it. --n is which bay it is. */
 .pool {
+  opacity: calc(1 - var(--d));
+}
+
+.pool::before,
+.pool::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.pool::before {
+  background-position: calc((0.08 - var(--n)) * var(--bay)) 0;
+  background-size: var(--loop) var(--tall);
+  background-repeat: repeat-x;
+}
+
+/* Its own layer: laid over the wall with background-blend-mode, Chrome draws both again in every frame. */
+.pool::after {
   background: radial-gradient(46% 52% at 50% 24%, rgba(255, 214, 150, 0.5), rgba(255, 200, 130, 0.16) 55%, transparent);
   mix-blend-mode: soft-light;
-  opacity: calc(1 - var(--d));
 }
 
 .hung {
@@ -206,7 +237,6 @@ header span {
 
 .work {
   display: block;
-  filter: brightness(calc(1 - var(--d, 0) * 0.52));
   transition: transform 0.6s var(--settle);
 }
 
@@ -227,6 +257,17 @@ header span {
   display: block;
   width: calc(var(--ow) * var(--S));
   height: calc(var(--oh) * var(--S));
+}
+
+/* The photograph stands in the dark while you are away. */
+.work .frame::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #000;
+  opacity: calc(var(--d) * var(--dim, 0.52));
+  will-change: opacity;
 }
 
 .molding {
@@ -288,6 +329,7 @@ header span {
     transparent 57%
   );
   transform: translateX(calc(var(--o, 0) * -70%));
+  will-change: transform;
 }
 
 .four {
@@ -335,7 +377,7 @@ header span {
 
 .name {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   left: calc(50cqw - 2.48 * var(--m));
   top: calc(1.02 * var(--m));
   margin: 0;
@@ -363,6 +405,7 @@ header span {
   left: calc(var(--side) + var(--n) * var(--bay));
   pointer-events: none;
   transform: translateX(var(--p, 0px));
+  will-change: transform;
 }
 
 .lamp {
@@ -459,20 +502,21 @@ header span {
   place-items: center;
 }
 
+/* Cut to size instead of resized: Safari leaves half of a shrinking dot behind. */
 .dots button::before {
   content: '';
-  width: 8px;
+  width: 20px;
   height: 8px;
-  border-radius: 4px;
+  clip-path: inset(0 6px round 4px);
   background: var(--print);
   opacity: 0.3;
   transition:
-    width 0.4s var(--settle),
+    clip-path 0.4s var(--settle),
     opacity 0.4s;
 }
 
 .dots .on::before {
-  width: 20px;
+  clip-path: inset(0 0 round 4px);
   opacity: 1;
 }
 
@@ -517,9 +561,13 @@ header span {
 .room {
   --bay: calc(1.7 * var(--m));
   --loop: calc(5.1 * var(--m));
-  --surface: url(../assets/gallery/clay.webp);
 
   background: #1a0d08;
+}
+
+.room .run,
+.room .pool::before {
+  background-image: image-set(url(../assets/gallery/clay.avif) type('image/avif'), url(../assets/gallery/clay.webp) type('image/webp'));
 }
 
 .room .run {
@@ -536,7 +584,7 @@ header span {
 }
 
 .room .work {
-  filter: brightness(calc(1 - var(--d) * 0.2));
+  --dim: 0.2;
 }
 
 .room .label {
@@ -550,6 +598,7 @@ header span {
 
 .words {
   position: absolute;
+  z-index: 2;
   left: 50%;
   top: var(--mid);
   transform: translate(-50%, -50%);
@@ -606,7 +655,8 @@ header span {
   display: grid;
   place-items: center;
   padding-bottom: 5cqh;
-  background: #28352f url(../assets/gallery/close.webp) 50% 40% / cover;
+  background: #28352f 50% 40% / cover;
+  background-image: image-set(url(../assets/gallery/close.avif) type('image/avif'), url(../assets/gallery/close.webp) type('image/webp'));
   overflow: hidden;
 }
 
@@ -842,8 +892,9 @@ legend {
     --mid: calc(1.16 * var(--m));
   }
 
-  #wall {
-    --surface: url(../assets/gallery/narrow.webp);
+  #wall .run,
+  #wall .pool::before {
+    background-image: image-set(url(../assets/gallery/narrow.avif) type('image/avif'), url(../assets/gallery/narrow.webp) type('image/webp'));
   }
 
   .bench,
@@ -893,7 +944,7 @@ legend {
   .note {
     left: 0;
     right: 0;
-    bottom: 78px;
+    bottom: calc(78px + var(--under));
     max-width: none;
     text-align: center;
   }
@@ -903,7 +954,7 @@ legend {
   }
 
   .walk {
-    bottom: 14px;
+    bottom: calc(14px + var(--under));
   }
 
   header,
@@ -939,23 +990,27 @@ legend {
   }
 
   .picture {
-    height: 62cqh;
+    height: calc(0.62 * var(--tall));
     padding: 44px 0 72px;
   }
 
   .picture .frame {
-    --S: calc(min(80cqw / var(--ow), 42cqh / var(--oh)) * var(--s));
+    --S: calc(min(80cqw / var(--ow), 0.42 * var(--tall) / var(--oh)) * var(--s));
   }
 
   #photo .walk {
     left: 50%;
-    top: calc(62cqh - 66px);
+    top: calc(0.62 * var(--tall) - 66px);
     bottom: auto;
   }
 
   .story {
-    padding: 26px 20px 40px;
+    padding: 26px 20px calc(40px + var(--under));
     max-width: 640px;
     margin: auto;
   }
+}
+
+:root {
+  --under: 0px;
 }

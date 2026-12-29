@@ -5,6 +5,7 @@ import Arrow from './Arrow.astro';
 import Frame from './Frame.astro';
 import PhotoPage from './PhotoPage.astro';
 import Walk from './Walk.astro';
+import benchAvif from '../../assets/gallery/bench.avif';
 import bench from '../../assets/gallery/bench.webp';
 import lamp from '../../assets/gallery/lamp.webp';
 import { GALLERY, isSeries, kr, SHAPES, type Photo, type Season } from '../../lib/gallery';
@@ -40,8 +41,8 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
       <div class="run">
         <h1 class="name">{season.title}<small>{season.months}</small></h1>
         {wall.map((piece, i) => (
-          <div class="spot">
-            <i class="stop"></i><div class="shade"></div><div class="pool"></div>
+          <div class="spot" style={`--n:${i}`}>
+            <i class="stop"></i><div class="pool"></div><div class="shade"></div>
             <div class="hung">
               <a
                 class="work"
@@ -67,10 +68,13 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
           </div>
         ))}
         {Array.from({ length: wall.length + 1 }, (_, n) => (
-          <div class="lamp" style={`--n:${n}`}><img src={lamp.src} alt="" draggable="false" /></div>
+          <div class="lamp" style={`--n:${n}`}><img src={lamp.src} alt="" loading="lazy" draggable="false" /></div>
         ))}
         {[2, 6].filter((n) => n < wall.length).map((n) => (
-          <img class="bench" style={`--n:${n}`} src={bench.src} alt="" loading="lazy" draggable="false" />
+          <picture>
+            <source srcset={benchAvif.src} type="image/avif" />
+            <img class="bench" style={`--n:${n}`} src={bench.src} alt="" loading="lazy" draggable="false" />
+          </picture>
         ))}
       </div>
     </div>
@@ -90,16 +94,16 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
       <a class="back" href={GALLERY}><Arrow /><span>Back to the wall</span></a>
       <div class="rail">
         <div class="run">
-          <div class="spot">
-            <i class="stop"></i><div class="shade"></div><div class="pool"></div>
+          <div class="spot" style="--n:0">
+            <i class="stop"></i><div class="pool"></div><div class="shade"></div>
             <div class="words">
               <h1>{s.title}</h1>
               {s.words.map((words) => <p>{words}</p>)}
             </div>
           </div>
-          {s.photos.map((photo) => (
-            <div class="spot">
-              <i class="stop"></i><div class="shade"></div><div class="pool"></div>
+          {s.photos.map((photo, i) => (
+            <div class="spot" style={`--n:${i + 1}`}>
+              <i class="stop"></i><div class="pool"></div><div class="shade"></div>
               <div class="hung">
                 <a class="work" href={address(photo.id)} data-id={photo.id} aria-label={`Open ${photo.title}`} draggable="false">
                   <Frame photo={photo} sizes={sizes(photo, [0.72, 0.76])} />

@@ -1,5 +1,10 @@
 import { LAND, move, still, type Feel } from './motion';
 
+/** Sets a style only when it changes, so what stands still costs nothing. */
+const set = (el: HTMLElement, name: string, value: string) => {
+  if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+};
+
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 
 /** Fetches the pictures of a stop that is about to be seen, and lets each one fade in if it is late. */
@@ -78,7 +83,7 @@ export class Wall {
       const now = this.size();
       if (!rail.clientWidth || now === size) return;
       size = now;
-      this.place(Math.max(0, this.at));
+      this.place(this.to ?? Math.max(0, this.at));
     }).observe(rail);
   }
 
@@ -283,9 +288,12 @@ export class Wall {
     }
   }
 
-  /** The pictures of this stop and the ones around it. */
+  /** The pictures of this stop and the ones beside it, and a little later the one after those. */
+  private later = 0;
   private wake(i: number): void {
-    for (const n of [i, i + 1, i - 1, i + 2]) wake(this.stops[n]);
+    for (const n of [i, i + 1, i - 1]) wake(this.stops[n]);
+    clearTimeout(this.later);
+    this.later = window.setTimeout(() => wake(this.stops[i + 2]), 1500);
   }
 
   private size(): string {
@@ -329,6 +337,8 @@ export class Wall {
   paint(): void {
     const { rail } = this;
     if (!rail.clientWidth) return;
+    // The window changed size, so the old scroll position means another place now: stay where you stood.
+    if (this.at >= 0 && this.size() !== this.measured) return this.place(this.to ?? this.at);
     this.measure();
     const x = rail.scrollLeft;
     const middle = x + this.half;
@@ -336,13 +346,13 @@ export class Wall {
     this.stops.forEach((stop, i) => {
       const offset = (this.middles[i] - middle) / this.bay;
       const away = clamp((Math.abs(offset) - 0.06) / 0.8, 0, 1);
-      stop.style.setProperty('--o', calm ? '0' : clamp(offset, -1.5, 1.5).toFixed(3));
-      stop.style.setProperty('--d', (away * away * (3 - 2 * away)).toFixed(3));
+      set(stop, '--o', calm ? '0' : clamp(offset, -1.5, 1.5).toFixed(3));
+      set(stop, '--d', (away * away * (3 - 2 * away)).toFixed(3));
     });
     if (!calm) {
       for (const { el, middle: own, rate } of this.nearer) {
         const offset = own - middle;
-        if (Math.abs(offset) < this.half * 2.4) el.style.setProperty('--p', `${(offset * rate).toFixed(1)}px`);
+        if (Math.abs(offset) < this.half * 2.4) set(el, '--p', `${(offset * rate).toFixed(1)}px`);
       }
     }
     const at = this.nearest(x);

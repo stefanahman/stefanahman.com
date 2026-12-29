@@ -15,7 +15,7 @@ Posts live in `src/content/writing/` as `.md`, or `.mdx` when using components (
 - `<season>.yaml`: the season's title and months, the prices per size, and what hangs on the wall from left to right. A series is four photographs with its own room.
 - `<season>/<name>.md` with `<name>.jpg` beside it: title, year, alt text, one Stripe payment link per size, and the story as the text. The file name becomes the address, `/gallery/<name>/`, so it never changes once it is public, and is never reused.
 
-Photographs are web copies, at most 1600 px on the long side, cropped to 3:2, 4:5 or square (the frames in `src/assets/gallery/` exist in those shapes). The repo is public: never commit a print-size original. A payment link charges the price it was made with, so a new price needs new links.
+Photographs are web copies, at most 1600 px on the long side, cropped to 3:2, 4:5 or square (the frames in `src/assets/gallery/` exist in those shapes). Every picture in that folder exists as AVIF and as WebP, for browsers without AVIF: change both. The repo is public: never commit a print-size original. A payment link charges the price it was made with, so a new price needs new links.
 
 To hang a new season, add its files and set `SEASON` in `src/lib/gallery.ts`. The build fails when something that hangs is missing a file or a link.
 

@@ -2,7 +2,7 @@
 // A photograph in its frame. The frame is a rendered picture with the
 // photograph laid in its opening, and one is made for each shape and finish.
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { SHAPES, type Photo } from '../../lib/gallery';
 
 interface Props {
@@ -17,26 +17,37 @@ interface Props {
 
 const { photo, finishes = ['show'], sizes, first = false } = Astro.props;
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/gallery/{show,oak,black}-*.webp', { eager: true });
-const frame = (finish: string) => files[`../../assets/gallery/${finish}-${photo.shape}.webp`].default.src;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/gallery/{show,oak,black}-*.{avif,webp}', { eager: true });
+const frame = (finish: string, type: 'avif' | 'webp') =>
+  files[`../../assets/gallery/${finish}-${photo.shape}.${type}`].default.src;
 const { w, h } = SHAPES[photo.shape];
 const loading = first ? 'eager' : 'lazy';
+
+// AVIF at 65 looks like WebP at 82 and weighs a quarter less. Browsers from before 2022 get the WebP.
+const widths = [480, 800, 1200, 1600];
+const avif = await getImage({ src: photo.image, widths, format: 'avif', quality: 65 });
 ---
 
 <span class:list={['frame', `shape-${photo.shape}`]} style={`--iw:${w};--ih:${h}`} data-photo={photo.id}>
   {finishes.map((finish, i) => (
-    <img class:list={['molding', finish]} src={frame(finish)} alt="" loading={i === 0 ? loading : 'lazy'} draggable="false" />
+    <picture>
+      <source srcset={frame(finish, 'avif')} type="image/avif" />
+      <img class:list={['molding', finish]} src={frame(finish, 'webp')} alt="" loading={i === 0 ? loading : 'lazy'} draggable="false" />
+    </picture>
   ))}
   <span class="opening">
-    <Image
-      src={photo.image}
-      alt={photo.alt}
-      widths={[480, 800, 1200, 1600]}
-      sizes={sizes}
-      quality={82}
-      loading={loading}
-      fetchpriority={first ? 'high' : undefined}
-      draggable="false"
-    />
+    <picture>
+      <source srcset={avif.srcSet.attribute} sizes={sizes} type="image/avif" />
+      <Image
+        src={photo.image}
+        alt={photo.alt}
+        widths={widths}
+        sizes={sizes}
+        quality={82}
+        loading={loading}
+        fetchpriority={first ? 'high' : undefined}
+        draggable="false"
+      />
+    </picture>
   </span>
 </span>

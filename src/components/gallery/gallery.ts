@@ -1,4 +1,4 @@
-import closeWall from '../../assets/gallery/close.webp';
+import closeWall from '../../assets/gallery/close.avif';
 import { ARRIVE, LAND, motionSwitch, still, way } from './motion';
 import { Wall } from './wall';
 
@@ -95,7 +95,7 @@ function underlay(picture: HTMLElement, id: Place): HTMLImageElement {
   const under = new Image();
   under.src = small.currentSrc;
   under.alt = '';
-  large.before(under);
+  large.closest('picture')!.before(under);
   large.addEventListener('load', () => large.decode().then(() => under.replaceWith(), () => {}), { once: true });
   return under;
 }
@@ -137,13 +137,15 @@ function fetchAhead(id: Place | undefined): void {
   if (!id || !isPhoto(id) || fetched.has(id)) return;
   fetched.add(id);
   const page = pages.get(id)!.content;
-  const img = page.querySelector<HTMLImageElement>('.opening img')!;
-  const picture = new Image();
-  picture.sizes = img.sizes;
-  picture.srcset = img.srcset;
-  const molding = page.querySelector<HTMLImageElement>(`.molding.${finish}`);
-  if (molding) new Image().src = molding.src;
-  new Image().src = closeWall.src;
+  for (const { parentElement } of page.querySelectorAll(`.opening img, .molding.${finish}`)) {
+    const img = one<HTMLImageElement>('img', document.importNode(parentElement!, true));
+    img.loading = 'eager';
+    img.decode().catch(() => {});
+  }
+  if (fetched.size > 1) return;
+  const surface = document.createElement('link');
+  Object.assign(surface, { rel: 'preload', as: 'image', type: 'image/avif', href: closeWall.src });
+  document.head.append(surface);
 }
 function fetchNeighbours(id: Place): void {
   const at = everyPhoto.indexOf(id);
