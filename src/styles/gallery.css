@@ -102,6 +102,8 @@ svg path {
   --col: calc(var(--intro) - 0.72 * var(--m));
   --letters: calc(0.0168 * var(--tall));
   --biggest: calc(0.232 * var(--m));
+  /* Clean wall between the shadow of the introduction and the first photograph. */
+  --air: 0px;
   --stand: 3.7;
   --second: #b89d74;
 
@@ -164,7 +166,7 @@ header span {
 }
 
 .run {
-  --side: var(--intro);
+  --side: calc(var(--intro) + var(--air));
 
   position: relative;
   display: flex;
@@ -799,6 +801,7 @@ header,
   --pad: calc(0.26 * var(--m));
   --col: calc(var(--intro) - 0.54 * var(--m));
   --stand: 2;
+  --air: calc(0.1 * var(--m));
   --second: #b8957f;
 
   background: #1a0d08;
@@ -1130,9 +1133,10 @@ header span {
     --loop: calc(5.1 * var(--m));
     --mid: calc(1.16 * var(--m));
     --near: 1.6;
-    --intro: min(calc(72cqw * var(--u)), calc(1.9 * var(--m)));
+    --intro: min(calc(67cqw * var(--u)), calc(1.9 * var(--m)));
+    --air: calc(5cqw * var(--u));
     --pad: calc(24px * var(--u));
-    --col: min(calc((100cqw - 44px) / var(--near) * var(--u)), calc(var(--intro) - 36px * var(--u)));
+    --col: min(calc((100cqw - 44px) / var(--near) * var(--u)), calc(var(--intro) - 44px * var(--u)));
     --letters: min(max(calc(10.6px * var(--u)), calc(0.0118 * var(--tall))), calc(0.0165 * var(--tall)));
     --biggest: calc(0.215 * var(--m));
     --stand: 2;
