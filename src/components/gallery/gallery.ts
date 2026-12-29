@@ -131,18 +131,32 @@ function wire(picture: HTMLElement, story: HTMLElement): void {
   draw();
 }
 
+/** Fetches a picture from a page that is not shown yet. */
+function fetchPicture(img: HTMLImageElement): HTMLImageElement {
+  const copy = one<HTMLImageElement>('img', document.importNode(img.parentElement!, true));
+  copy.loading = 'eager';
+  copy.decode().catch(() => {});
+  return copy;
+}
+
+/** Every frame in every finish: a few small files. Held on to, so the browser keeps them at hand. */
+const frames = new Map<string, HTMLImageElement>();
+function fetchFrames(): void {
+  for (const page of pages.values()) {
+    for (const img of page.content.querySelectorAll<HTMLImageElement>('.molding')) {
+      if (!frames.has(img.src)) frames.set(img.src, fetchPicture(img));
+    }
+  }
+}
+
 /** Fetches what the page of a photograph needs, before the visitor gets there. */
 const fetched = new Set<Place>();
 function fetchAhead(id: Place | undefined): void {
   if (!id || !isPhoto(id) || fetched.has(id)) return;
   fetched.add(id);
-  const page = pages.get(id)!.content;
-  for (const { parentElement } of page.querySelectorAll(`.opening img, .molding.${finish}`)) {
-    const img = one<HTMLImageElement>('img', document.importNode(parentElement!, true));
-    img.loading = 'eager';
-    img.decode().catch(() => {});
-  }
+  fetchPicture(pages.get(id)!.content.querySelector<HTMLImageElement>('.opening img')!);
   if (fetched.size > 1) return;
+  fetchFrames();
   const surface = document.createElement('link');
   Object.assign(surface, { rel: 'preload', as: 'image', type: 'image/avif', href: closeWall.src });
   document.head.append(surface);
@@ -163,13 +177,16 @@ function dress(id: Place): void {
   arrows(photoEl, at > 0, at < everyPhoto.length - 1);
 }
 
-/** Puts a photograph on its page. `direction` slides it in from that side. */
-function showPhoto(id: Place, direction = 0): HTMLImageElement {
+/** Puts a photograph on its page, and says which pictures to wait for. `direction` slides it in from that side. */
+function showPhoto(id: Place, direction = 0): HTMLImageElement[] {
   const panes = all('.pane', photoEl);
   const page = pages.get(id)!.content.cloneNode(true) as DocumentFragment;
   const next = [...page.children] as HTMLElement[];
   const [picture, story] = next;
-  const img = underlay(picture, id);
+  // It starts outside the window, where a lazy picture would wait until it has slid in.
+  for (const img of all<HTMLImageElement>('img', picture)) img.loading = 'eager';
+  for (const img of all<HTMLImageElement>('.molding', picture)) img.decoding = 'sync';
+  const photo = underlay(picture, id);
   wire(picture, story);
   dress(id);
 
@@ -192,7 +209,7 @@ function showPhoto(id: Place, direction = 0): HTMLImageElement {
   ready(one<HTMLImageElement>('.opening img:last-child', picture), 3000).then(() => {
     if (place === id) fetchNeighbours(id);
   });
-  return img;
+  return [photo, ...all<HTMLImageElement>(`.molding.${finish}`, picture)];
 }
 
 const landing = way(LAND);
@@ -229,8 +246,8 @@ const siteTitle = titles[titles.length - 1];
 const titleOf = (at: Place) =>
   at === WALL ? 'Gallery' : (pages.get(at)?.dataset.title ?? one('h1', roomEls.get(at)).textContent!);
 
-/** Shows a place, and says which picture to wait for. */
-function show(next: Place): HTMLImageElement | undefined {
+/** Shows a place, and says which pictures to wait for. */
+function show(next: Place): HTMLImageElement[] {
   const last = place;
   place = next;
   document.title = `${titleOf(next)} · ${siteTitle}`;
@@ -242,9 +259,9 @@ function show(next: Place): HTMLImageElement | undefined {
   roomEls.forEach((el, id) => (el.hidden = id !== next));
 
   if (isPhoto(next)) {
-    const img = showPhoto(next);
+    const pictures = showPhoto(next);
     one('.back', photoEl).focus({ preventScroll: true });
-    return img;
+    return pictures;
   }
   // Stand in front of what you came from.
   const el = elOf(next);
@@ -256,6 +273,7 @@ function show(next: Place): HTMLImageElement | undefined {
     if (!from) one('.back', el).focus({ preventScroll: true });
   }
   from?.focus({ preventScroll: true });
+  return [];
 }
 
 /** The photograph as it hangs in a room or on the wall, if it hangs there by itself. */
@@ -274,10 +292,10 @@ function travel(next: Place): void {
   if (from) from.style.viewTransitionName = 'photo';
   const transition = document.startViewTransition(async () => {
     if (from) from.style.viewTransitionName = '';
-    const img = show(next);
+    const pictures = show(next);
     if (from) to = isPhoto(next) ? shownPhoto() : hanging(next, last);
     if (to) to.style.viewTransitionName = 'photo';
-    if (img) await ready(img, 300);
+    await Promise.all(pictures.map((img) => ready(img, 300)));
   });
   // Going on before it is over skips the rest of it, which is fine.
   transition.ready.catch(() => {});
