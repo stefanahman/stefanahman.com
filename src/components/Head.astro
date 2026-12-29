@@ -1,0 +1,190 @@
+---
+// Everything inside <head>, shared by the site's layout and the gallery's.
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR } from '../consts';
+
+interface Crumb {
+  name: string;
+  url?: string;
+}
+
+export interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  pubDate?: Date;
+  updatedDate?: Date;
+  tags?: string[];
+  breadcrumbs?: Crumb[];
+  image?: string;
+  // An unlisted page: reachable by link, and search engines are asked to leave it out.
+  noindex?: boolean;
+  // The browser's own bars take this colour.
+  themeColor?: string;
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  type = 'website',
+  pubDate,
+  updatedDate,
+  tags = [],
+  breadcrumbs = [],
+  image = '/og-default.png',
+  noindex = false,
+  themeColor = '#1c211b',
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
+const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).href;
+const path = Astro.url.pathname;
+
+// Routing tags double as the analytics content-type dimension (tech vs life).
+// Fired as a custom Umami event below so the Insights report can segment the
+// two audiences; the dimension lives in frontmatter, not the URL.
+const contentType = tags.includes('tech')
+  ? 'tech'
+  : tags.includes('life')
+    ? 'life'
+    : undefined;
+
+const siteUrl = Astro.site?.href ?? Astro.url.origin;
+const authorSameAs = [
+  'https://github.com/stefanahman',
+  'https://www.linkedin.com/in/stefanahman/',
+];
+const authorEntity = {
+  '@type': 'Person',
+  name: SITE_AUTHOR,
+  url: siteUrl,
+  sameAs: authorSameAs,
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_TITLE,
+  url: siteUrl,
+  description: SITE_DESCRIPTION,
+  author: authorEntity,
+};
+
+const origin = Astro.site?.href.replace(/\/$/, '') ?? Astro.url.origin;
+const breadcrumbsJsonLd =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: crumb.name,
+          ...(crumb.url ? { item: `${origin}${crumb.url}` } : {}),
+        })),
+      }
+    : null;
+
+const articleJsonLd =
+  type === 'article' && pubDate
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        image: imageUrl,
+        datePublished: pubDate.toISOString(),
+        dateModified: (updatedDate ?? pubDate).toISOString(),
+        author: authorEntity,
+        publisher: authorEntity,
+        inLanguage: 'en',
+        mainEntityOfPage: canonical,
+        url: canonical,
+        keywords: tags.join(', ') || undefined,
+      }
+    : null;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content={themeColor} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} · tech`} href="/feed/tech.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} · life`} href="/feed/life.xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="describedby" href="/llms.txt" />
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta name="author" content={SITE_AUTHOR} />
+
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title ?? SITE_TITLE} />
+{type === 'article' && pubDate && (
+  <meta property="article:published_time" content={pubDate.toISOString()} />
+)}
+{type === 'article' && updatedDate && (
+  <meta property="article:modified_time" content={updatedDate.toISOString()} />
+)}
+{type === 'article' && (
+  <meta property="article:author" content={SITE_AUTHOR} />
+)}
+{type === 'article' && tags.map((tag) => (
+  <meta property="article:tag" content={tag} />
+))}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(websiteJsonLd)}
+/>
+{articleJsonLd && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(articleJsonLd)}
+  />
+)}
+{breadcrumbsJsonLd && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(breadcrumbsJsonLd)}
+  />
+)}
+{/* async, not defer: a page's own script would otherwise wait for this one. */}
+{import.meta.env.PROD && (
+  <script
+    is:inline
+    async
+    src="https://umami.steflix.net/u"
+    data-website-id="6cfd0d4f-69ff-471e-99d7-fb57736c1ddd"
+  />
+)}
+{import.meta.env.PROD && type === 'article' && contentType && (
+  <script is:inline define:vars={{ contentType, slug: path }}>
+    (function track() {
+      if (window.umami) {
+        window.umami.track('article-view', { content_type: contentType, slug });
+      } else {
+        setTimeout(track, 300);
+      }
+    })();
+  </script>
+)}
