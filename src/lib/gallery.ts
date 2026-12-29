@@ -1,9 +1,12 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
-/** The season on the wall now: the name of a file in src/content/gallery. */
-const SEASON = 'winter-2027';
+/** The exhibition on now: the name of a file in src/content/gallery. */
+const ON_NOW = 'winter-2027';
 
 export const GALLERY = '/gallery/';
+
+/** How many words fit on the wall of an introduction, on the smallest phones too. */
+const MOST_WORDS = { exhibition: 100, series: 80 };
 
 export interface Print {
   size: string;
@@ -25,9 +28,11 @@ export interface Series {
   words: string[];
   photos: Photo[];
 }
-export interface Season {
+export interface Exhibition {
   title: string;
-  months: string;
+  dates: string;
+  /** The introduction at the entrance, one text for each paragraph. */
+  words: string[];
   note?: string;
   /** Left to right: a photograph, or a series of four. */
   wall: (Photo | Series)[];
@@ -59,12 +64,12 @@ function shapeOf(id: string, { width, height }: { width: number; height: number 
   return shape;
 }
 
-export async function getSeason(): Promise<Season> {
-  const season = await getEntry('seasons', SEASON);
-  if (!season) throw new Error(`Gallery: there is no src/content/gallery/${SEASON}.yaml`);
-  const entries = await getCollection('photos', ({ id }) => id.startsWith(`${SEASON}/`));
+export async function getExhibition(): Promise<Exhibition> {
+  const exhibition = await getEntry('exhibitions', ON_NOW);
+  if (!exhibition) throw new Error(`Gallery: there is no src/content/gallery/${ON_NOW}.yaml`);
+  const entries = await getCollection('photos', ({ id }) => id.startsWith(`${ON_NOW}/`));
 
-  const prices = Object.entries(season.data.prices).sort(([, a], [, b]) => a - b);
+  const prices = Object.entries(exhibition.data.prices).sort(([, a], [, b]) => a - b);
   const printsOf = (id: string, { data }: CollectionEntry<'photos'>): Print[] =>
     prices.map(([size, price]) => {
       const link = data.links[size];
@@ -73,12 +78,12 @@ export async function getSeason(): Promise<Season> {
     });
 
   const photo = (id: string, series?: Series): Photo => {
-    const entry = entries.find((e) => e.id === `${SEASON}/${id}`);
-    if (!entry) throw new Error(`Gallery: ${SEASON}.yaml hangs "${id}", and there is no ${SEASON}/${id}.md`);
+    const entry = entries.find((e) => e.id === `${ON_NOW}/${id}`);
+    if (!entry) throw new Error(`Gallery: ${ON_NOW}.yaml hangs "${id}", and there is no ${ON_NOW}/${id}.md`);
     return { ...entry.data, id, entry, series, shape: shapeOf(id, entry.data.image), prints: printsOf(id, entry) };
   };
 
-  const wall = season.data.wall.map((piece) => {
+  const wall = exhibition.data.wall.map((piece) => {
     if (typeof piece === 'string') return photo(piece);
     const series: Series = { id: piece.series, title: piece.title, year: piece.year, words: piece.words, photos: [] };
     series.photos = piece.photos.map((id) => photo(id, series));
@@ -90,10 +95,15 @@ export async function getSeason(): Promise<Season> {
   // Each one has its own address under /gallery/, so no two may share a name.
   const ids = [...photos, ...series].map((piece) => piece.id);
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
-  if (twice) throw new Error(`Gallery: "${twice}" hangs twice in ${SEASON}.yaml`);
+  if (twice) throw new Error(`Gallery: "${twice}" hangs twice in ${ON_NOW}.yaml`);
 
-  const { title, months, note } = season.data;
-  return { title, months, note, wall, photos, series };
+  const { title, dates, words, note } = exhibition.data;
+  for (const [i, text] of [{ title, words }, ...series].entries()) {
+    const count = text.words.join(' ').split(/\s+/).length;
+    const most = i ? MOST_WORDS.series : MOST_WORDS.exhibition;
+    if (count > most) throw new Error(`Gallery: the introduction to "${text.title}" is ${count} words long. Its wall has room for ${most}.`);
+  }
+  return { title, dates, words, note, wall, photos, series };
 }
 
 /** 1200 -> "1 200 kr", with spaces that never break the line. */

@@ -12,12 +12,14 @@ Posts live in `src/content/writing/` as `.md`, or `.mdx` when using components (
 
 `/gallery/` is a wall of photographs sold as prints. Unlisted for now (noindex, no menu item, not in the sitemap or llms.txt). Content is text, in `src/content/gallery/`:
 
-- `<season>.yaml`: the season's title and months, the prices per size, and what hangs on the wall from left to right. A series is four photographs with its own room.
-- `<season>/<name>.md` with `<name>.jpg` beside it: title, year, alt text, one Stripe payment link per size, and the story as the text. The file name becomes the address, `/gallery/<name>/`, so it never changes once it is public, and is never reused.
+- `<exhibition>.yaml`: its title and dates, the introduction, the prices per size, and what hangs on the wall from left to right. A series is four photographs with a wall and an introduction of its own.
+- `<exhibition>/<name>.md` with `<name>.jpg` beside it: title, year, alt text, one Stripe payment link per size, and the story as the text. The file name becomes the address, `/gallery/<name>/`, so it never changes once it is public, and is never reused.
+
+The words we use on the page: the **gallery** is the whole place, an **exhibition** is one show in it, with a title, an introduction and dates, and a **series** is four photographs in an exhibition that belong together and open on a wall of their own. That wall is `.room` in the code, and never "room" to a visitor.
 
 Photographs are web copies, at most 1600 px on the long side, cropped to 3:2, 4:5 or square (the frames in `src/assets/gallery/` exist in those shapes). Every picture in that folder exists as AVIF and as WebP, for browsers without AVIF: change both. The repo is public: never commit a print-size original. A payment link charges the price it was made with, so a new price needs new links.
 
-To hang a new season, add its files and set `SEASON` in `src/lib/gallery.ts`. The build fails when something that hangs is missing a file or a link.
+To open a new exhibition, add its files and set `ON_NOW` in `src/lib/gallery.ts`. The build fails when something that hangs is missing a file or a link, or when an introduction is too long for its wall. The signature under it is `src/assets/gallery/signature.svg`. How the title looks follows the theme of the photographs: Winter has the calm one, two lines alike, the second in the warm tone of the frames (`--second`). Hints are small letters on the wall and never look like buttons.
 
 ## companion posts
 

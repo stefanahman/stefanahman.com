@@ -3,6 +3,8 @@
 // <head> and nothing else.
 import '@fontsource-variable/albert-sans/index.css';
 import letters from '@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url';
+import '@fontsource/inter-tight/latin-500.css';
+import titles from '@fontsource/inter-tight/files/inter-tight-latin-500-normal.woff2?url';
 import '../styles/gallery.css';
 import Head, { type Props as HeadProps } from '../components/Head.astro';
 import narrow from '../assets/gallery/narrow.avif';
@@ -24,6 +26,7 @@ const { wall = false, ...head } = Astro.props;
       if (/Android/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover';
     </script>
     <link rel="preload" as="font" type="font/woff2" href={letters} crossorigin />
+    {wall && <link rel="preload" as="font" type="font/woff2" href={titles} crossorigin />}
     {wall && (
       <link rel="preload" as="image" type="image/avif" href={wide.src} fetchpriority="high" media="not (max-aspect-ratio: 6/5)" />
       <link rel="preload" as="image" type="image/avif" href={narrow.src} fetchpriority="high" media="(max-aspect-ratio: 6/5)" />

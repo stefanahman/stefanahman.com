@@ -3,16 +3,16 @@
 // the navigation, the sitemap or llms.txt, and marked noindex.
 import GalleryLayout from '../../layouts/GalleryLayout.astro';
 import Gallery from '../../components/gallery/Gallery.astro';
-import { getSeason } from '../../lib/gallery';
+import { getExhibition } from '../../lib/gallery';
 
-const season = await getSeason();
+const exhibition = await getExhibition();
 ---
 
 <GalleryLayout
   title="Gallery"
-  description={`Photographs by Stefan Åhman, hung for ${season.title.toLowerCase()}, ${season.months}. Every one can be ordered as a print.`}
+  description={`${exhibition.title}, an exhibition of photographs by Stefan Åhman, ${exhibition.dates}. Every one can be ordered as a print.`}
   noindex
   wall
 >
-  <Gallery season={season} />
+  <Gallery exhibition={exhibition} />
 </GalleryLayout>

@@ -51,23 +51,24 @@ const arrows = (el: HTMLElement, left: boolean, right: boolean) => {
 let place: Place = gallery.dataset.open!;
 let telling = 0;
 
+/** The first stop is the introduction, which has no dot. */
+const reached = (el: HTMLElement, walk: Wall, at: number) => {
+  mark(el, (at || (walk.shares(0, 1) ? 1 : 0)) - 1);
+  arrows(el, walk.can(-1), walk.can(1));
+};
+
 const wall: Wall = new Wall(one('.rail', wallEl), (at) => {
-  mark(wallEl, at);
-  arrows(wallEl, at > 0, at < onWall.length - 1);
+  reached(wallEl, wall, at);
   // Say where you stopped, not everything you passed.
   clearTimeout(telling);
   telling = window.setTimeout(() => {
-    if (place === WALL) live.textContent = works(wallEl)[at].dataset.name!;
+    if (place === WALL) live.textContent = works(wallEl)[at - 1]?.dataset.name ?? 'Introduction';
   }, 500);
 });
 
 const rooms = new Map<Place, Wall>();
 for (const [id, el] of roomEls) {
-  const room: Wall = new Wall(one('.rail', el), (at) => {
-    // The first stop is the words about the series, which has no dot.
-    mark(el, (at || (room.shares(0, 1) ? 1 : 0)) - 1);
-    arrows(el, room.can(-1), room.can(1));
-  });
+  const room: Wall = new Wall(one('.rail', el), (at) => reached(el, room, at));
   rooms.set(id, room);
 }
 /** The wall you are walking along, unless you are at a photograph. */
@@ -267,7 +268,7 @@ function show(next: Place): HTMLImageElement[] {
   const el = elOf(next);
   const here = works(el);
   const from = here.find((work) => idOf(work) === last || idOf(work) === parentOf(last));
-  if (next === WALL) wall.place(from ? here.indexOf(from) : Math.max(0, wall.at));
+  if (next === WALL) wall.place(from ? here.indexOf(from) + 1 : Math.max(0, wall.at));
   else {
     rooms.get(next)!.place(from ? here.indexOf(from) + 1 : 0);
     if (!from) one('.back', el).focus({ preventScroll: true });
@@ -306,10 +307,103 @@ function travel(next: Place): void {
     });
 }
 
-/** What the browser remembers with each address: the place, and the one the visitor came from. */
+// ---- reading the introduction ----
+
+const nearEl = one('#near');
+const look = one('.look', nearEl);
+const sheet = one('.run', look);
+
+/** The introduction you stand close to. */
+let reading: HTMLElement | null = null;
+let moving: Animation | undefined;
+
+/**
+ * The large copy of the wall is moved, not the wall: `at` 0 lays its words
+ * exactly over the ones on the wall, and at 1 it is where you read it.
+ */
+function approach(intro: HTMLElement): (at: number) => Keyframe {
+  const far = one('.text', intro).getBoundingClientRect();
+  const near = one('.text', sheet).getBoundingClientRect();
+  const from = sheet.getBoundingClientRect();
+  const small = far.width / near.width;
+  const x = far.left - from.left - (near.left - from.left) * small;
+  const y = far.top - from.top - (near.top - from.top) * small;
+  return (at) => ({
+    transform: `translate(${x * (1 - at)}px, ${y * (1 - at)}px) scale(${small + (1 - small) * at})`,
+  });
+}
+
+/** What else is in the room steps aside while you read. */
+function leave(from: HTMLElement, away: boolean): void {
+  from.classList.toggle('left', away);
+  for (const el of from.children) if (el !== nearEl) (el as HTMLElement).inert = away;
+}
+
+/** A few steps closer: the wall grows until its words are easy to read, and then scrolls up and down. */
+function moveCloser(intro: HTMLElement): void {
+  if (reading) return;
+  reading = intro;
+  moving?.cancel();
+  nearEl.getAnimations().forEach((animation) => animation.cancel());
+  const from = elOf(place);
+
+  // The same piece of wall once more, drawn larger, with what you see beside it.
+  const seen = [...intro.parentElement!.children].filter((el) => el.getBoundingClientRect().left < innerWidth);
+  const copies = seen.map((el) => el.cloneNode(true) as HTMLElement);
+  copies.forEach((copy) => {
+    copy.inert = !copy.matches('.intro');
+    for (const img of all<HTMLImageElement>('img', copy)) {
+      img.loading = 'eager';
+      img.decoding = 'sync';
+    }
+  });
+  sheet.replaceChildren(...copies);
+  one('.closer', sheet).replaceWith();
+  nearEl.classList.toggle('room', place !== WALL);
+  from.append(nearEl);
+  nearEl.hidden = false;
+
+  // All of it in the middle of the window, or its beginning below the button when it is longer.
+  look.scrollTop = 0;
+  const { top, height } = one('.text', sheet).getBoundingClientRect();
+  look.scrollTop = top - gallery.getBoundingClientRect().top - Math.max(84, (innerHeight - height) / 2);
+
+  leave(from, true);
+  look.focus({ preventScroll: true });
+  if (still()) return void nearEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+  moving = sheet.animate(landing.map(approach(intro)), { duration: (landing.length * 1000) / 60 });
+}
+
+function stepBack(): void {
+  if (!reading) return;
+  const intro = reading;
+  reading = null;
+  moving?.cancel();
+  leave(elOf(place), false);
+  one('.closer', intro).focus({ preventScroll: true });
+  const gone = () => {
+    if (reading) return;
+    nearEl.hidden = true;
+    sheet.replaceChildren();
+  };
+  if (still()) {
+    nearEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in' }).finished.then(gone, () => {});
+    return;
+  }
+  // From where you had scrolled to.
+  const at = approach(intro);
+  moving = sheet.animate(
+    landing.map((way) => at(1 - way)),
+    { duration: (landing.length * 1000) / 60 },
+  );
+  moving.finished.then(gone, () => {});
+}
+
+/** What the browser remembers with each address: the place, the one the visitor came from, and whether they are reading. */
 interface Step {
   place: Place;
   from?: Place;
+  near?: boolean;
 }
 const step = () => history.state as Step | null;
 
@@ -336,10 +430,22 @@ function back(): void {
   travel(parent);
 }
 
-addEventListener('popstate', () => travel(step()?.place ?? WALL));
+addEventListener('popstate', () => {
+  const next = step()?.place ?? WALL;
+  if (reading) stepBack();
+  if (next !== place) travel(next);
+  else if (step()?.near) moveCloser(one('.intro', elOf(place)));
+});
 
 gallery.addEventListener('click', (e) => {
   const target = e.target as HTMLElement;
+  if (reading) return void (target.closest('.back') && history.back());
+  const closer = target.closest('.closer');
+  if (closer) {
+    // The browser's Back is a step back too.
+    history.pushState({ ...step(), place, near: true } satisfies Step, '');
+    return moveCloser(closer.closest<HTMLElement>('.intro')!);
+  }
   const link = target.closest<HTMLAnchorElement>('.work, .back');
   if (link) {
     // A new tab or window is the browser's to open.
@@ -348,7 +454,7 @@ gallery.addEventListener('click', (e) => {
     return link.classList.contains('back') ? back() : enter(idOf(link));
   }
   const dot = target.closest<HTMLElement>('[data-stop]');
-  if (dot) return walking()?.go(Number(dot.dataset.stop) + (place === WALL ? 0 : 1));
+  if (dot) return walking()?.go(Number(dot.dataset.stop) + 1);
   const arrow = target.closest<HTMLElement>('[data-step]');
   if (arrow) {
     const direction = Number(arrow.dataset.step);
@@ -364,6 +470,7 @@ gallery.addEventListener('pointerover', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (reading) return void (e.key === 'Escape' && history.back());
   if (e.key === 'Escape' && place !== WALL) return back();
   const walk = walking();
   if (walk && (e.key === 'Home' || e.key === 'End')) {
@@ -377,14 +484,14 @@ document.addEventListener('keydown', (e) => {
   // A held key walks on, without running far ahead.
   if (e.repeat && walk?.far) return;
   if (!walk) return turn(direction);
-  (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.work')?.blur();
+  (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.work, .closer')?.blur();
   walk.step(direction);
 });
 
 // ---- arriving ----
 
 motionSwitch(one<HTMLButtonElement>('#motion'), gallery);
-if (step()?.place !== place) history.replaceState({ place } satisfies Step, '');
+if (step()?.place !== place || step()?.near) history.replaceState({ place } satisfies Step, '');
 
 if (isPhoto(place)) {
   wire(one('.picture', photoEl), one('.story', photoEl));
@@ -398,17 +505,17 @@ if (isPhoto(place)) {
   arrive();
 }
 
-/** The lamps come up while you walk the last steps to the first photograph. */
+/** The lamps come up while you walk the last steps to the introduction. */
 async function arrive(): Promise<void> {
   const rail = one('.rail', wallEl);
   if (!still()) {
     rail.style.scrollSnapType = 'none';
-    rail.scrollLeft = one('.spot', rail).offsetWidth * 0.85;
+    rail.scrollLeft = one('.intro', rail).offsetWidth * 0.5;
   }
   wall.paint();
   // Keep it dark until there is something to light, but not for long.
   const lights = one('#dark').getAnimations()[0];
-  const first = [...one('.frame', wallEl).querySelectorAll('img')];
+  const first = [...one('.intro', wallEl).querySelectorAll('img'), ...one('.frame', wallEl).querySelectorAll('img')];
   if (first.some((img) => !img.complete)) {
     lights?.pause();
     await Promise.all(first.map((img) => ready(img, 2500)));

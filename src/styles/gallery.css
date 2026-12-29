@@ -91,6 +91,20 @@ svg path {
   --loop: calc(7.2 * var(--m));
   --mid: calc(1.24 * var(--m));
 
+  /* The introduction. --near is how much larger it is when you stand close to
+     read it, and --u is 1 on the wall and --near up close. Every length in it
+     grows with --u or with the wall, so the lines break at the same words. */
+  --near: 1.5;
+  --u: 1;
+  --floor: var(--under);
+  --intro: min(calc(3.3 * var(--m)), calc(64cqw * var(--u)));
+  --pad: calc(0.32 * var(--m));
+  --col: calc(var(--intro) - 0.72 * var(--m));
+  --letters: calc(0.0168 * var(--tall));
+  --biggest: calc(0.232 * var(--m));
+  --stand: 3.7;
+  --second: #b89d74;
+
   position: absolute;
   inset: 0;
 }
@@ -150,7 +164,7 @@ header span {
 }
 
 .run {
-  --side: max(0px, calc((100cqw - var(--bay)) / 2));
+  --side: var(--intro);
 
   position: relative;
   display: flex;
@@ -196,6 +210,226 @@ header span {
   height: 100%;
 }
 
+/* ---- the introduction: a wall of its own, in front of the other one ---- */
+
+.spot.intro {
+  --title: min(var(--biggest), calc(var(--col) / (var(--long) * 0.56)));
+
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  width: var(--intro);
+}
+
+/* The picture ends 0.6 m to the right of the wall it shows: there lies its shadow. */
+.stand {
+  position: absolute;
+  right: calc(-0.6 * var(--m));
+  top: 0;
+  width: calc((var(--stand) + 0.6) * var(--m));
+  height: var(--tall);
+  max-width: none;
+  pointer-events: none;
+}
+
+.beyond {
+  right: calc((var(--stand) - 0.01) * var(--m));
+  transform: scaleX(-1);
+}
+
+.page {
+  position: absolute;
+  left: var(--pad);
+  top: calc(0.4 * var(--m));
+  width: var(--col);
+  height: calc(2.3 * var(--m));
+  display: grid;
+  grid-template-rows: 100%;
+  align-items: center;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  font-size: var(--letters);
+  line-height: 1.5;
+  color: #d9d1c1;
+}
+
+/* The title and the line below it, alike but for the colour. Flat, like letters
+   printed on the wall: no shine and no shadow. */
+.text h1,
+.text .when {
+  margin: 0;
+  max-width: 100%;
+  font-family: 'Inter Tight', 'Albert Sans Variable', sans-serif;
+  font-weight: 500;
+  font-size: var(--title);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  color: #ece4d4;
+}
+
+.text .when {
+  color: var(--second);
+}
+
+/* An empty piece of wall before the words. It gives way when they are many. */
+.air {
+  flex: 0 1 calc(1.5 * var(--title));
+}
+
+.text .words {
+  columns: 2;
+  column-gap: 2em;
+}
+
+.text .words p {
+  margin: 0 0 0.9em;
+}
+
+.end {
+  position: relative;
+  margin-top: 0.5em;
+}
+
+.signature {
+  display: block;
+  height: 3.6em;
+  margin-left: -0.2em;
+}
+
+/* What the whole wall does when you tap it, in small letters on the wall. */
+.hint {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: min(11.5px, calc(var(--col) / 16));
+  line-height: 1.4;
+  opacity: 0.62;
+  transition: opacity 0.3s;
+}
+
+.hint::before {
+  content: 'Tap to move closer';
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hint::before {
+    content: 'Click to move closer';
+  }
+
+  .closer:hover ~ .page .hint {
+    opacity: 1;
+  }
+}
+
+.signature path {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Its light goes down when you walk on. */
+.dusk {
+  position: absolute;
+  inset: 0 0 var(--floor) -100cqw;
+  background: rgba(3, 6, 5, 0.6);
+  opacity: var(--d);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.closer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  cursor: zoom-in;
+}
+
+.closer:focus-visible {
+  outline-offset: -14px;
+}
+
+/* ---- close to the introduction ---- */
+
+#near {
+  --tall: calc((100cqh - var(--under)) * var(--near));
+  --u: var(--near);
+  --floor: calc(var(--under) * var(--near));
+
+  /* Over the wall, and under what fades away. */
+  z-index: 3;
+  background: var(--strip);
+}
+
+.look {
+  height: 100%;
+  overflow: hidden auto;
+  outline: 0;
+}
+
+.sheet {
+  height: calc(var(--tall) + var(--floor));
+  overflow: hidden;
+  overflow: clip;
+}
+
+#near .run {
+  /* The words stand in the middle of the window. */
+  left: calc((100cqw - var(--col)) / 2 - var(--pad));
+  transform-origin: 0 0;
+}
+
+#near .lamp,
+#near .bench {
+  transform: translateX(calc(var(--p, 0px) * var(--near)));
+}
+
+#near .text {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#near .hint {
+  visibility: hidden;
+}
+
+#near .label {
+  font-size: calc(15px * var(--near));
+}
+
+#near .label b {
+  font-size: calc(17px * var(--near));
+}
+
+/* What does not belong to the wall leaves while you move closer. */
+.walk,
+.note,
+header,
+.room > .back {
+  transition: opacity 0.35s;
+}
+
+.left > .walk,
+.left > .note,
+.left > header,
+.left > .back {
+  z-index: 13;
+  opacity: 0;
+}
+
+#near .back {
+  animation: come 0.35s 0.3s backwards;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
 /* A hairline to snap to. A whole spot is wider than a phone, and would let the
    photograph rest off centre. */
 .stop {
@@ -213,7 +447,7 @@ header span {
 .shade,
 .pool {
   position: absolute;
-  inset: 0 -8% var(--under);
+  inset: 0 -8% var(--floor);
   pointer-events: none;
   will-change: opacity;
 }
@@ -396,28 +630,6 @@ header span {
   margin-bottom: 3px;
 }
 
-.name {
-  position: absolute;
-  z-index: 2;
-  left: max(28px, calc(50cqw - 2.48 * var(--m)));
-  top: calc(1.02 * var(--m));
-  margin: 0;
-  font-weight: 500;
-  font-size: calc(0.3 * var(--m));
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.name small {
-  display: block;
-  margin-top: 14px;
-  font-size: 16px;
-  line-height: 1.4;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--soft);
-}
-
 /* Lamps and benches stand nearer than the wall, so they pass at another speed: --p. */
 .lamp,
 .bench {
@@ -582,17 +794,22 @@ header span {
 .room {
   --bay: calc(1.7 * var(--m));
   --loop: calc(5.1 * var(--m));
+  --intro: min(calc(2 * var(--m)), calc(64cqw * var(--u)));
+  --pad: calc(0.26 * var(--m));
+  --col: calc(var(--intro) - 0.54 * var(--m));
+  --stand: 2;
+  --second: #b8957f;
 
   background: #1a0d08;
+}
+
+.room .text .words {
+  columns: auto;
 }
 
 .room .run::before,
 .room .pool::before {
   background-image: image-set(url(../assets/gallery/clay.avif) type('image/avif'), url(../assets/gallery/clay.webp) type('image/webp'));
-}
-
-.room .run {
-  --side: max(0px, min(calc(0.3 * var(--m)), calc(50cqw - var(--bay) / 2)));
 }
 
 .room .frame {
@@ -614,29 +831,6 @@ header span {
   color: var(--ink);
   opacity: 1;
   transform: none;
-}
-
-.words {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: var(--mid);
-  transform: translate(-50%, -50%);
-  width: min(calc(1.34 * var(--m)), 78cqw);
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-.words h1 {
-  margin: 0 0 16px;
-  font-weight: 500;
-  font-size: clamp(34px, calc(0.2 * var(--m)), 64px);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-}
-
-.words p {
-  margin: 0 0 12px;
 }
 
 /* ---- the page of one photograph ---- */
@@ -878,17 +1072,16 @@ legend {
 
 /* ---- other windows ---- */
 
-@container (min-aspect-ratio: 3/2) {
-  header span {
-    display: none;
-  }
+/* The introduction says which exhibition it is. */
+header span {
+  transition: opacity 0.4s;
+}
+
+#wall:has(.intro.on) header span {
+  opacity: 0;
 }
 
 @container (max-aspect-ratio: 3/2) {
-  .name {
-    display: none;
-  }
-
   header {
     top: auto;
     bottom: calc(54px + var(--edge));
@@ -919,20 +1112,9 @@ legend {
     clip-path: inset(50%);
   }
 
-  .words {
-    top: 70px;
-    transform: translate(-50%, 0);
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  .words h1 {
-    margin-bottom: 8px;
-    font-size: 24px;
-  }
-
-  .words p {
-    margin-bottom: 8px;
+  .layer {
+    --near: 2.4;
+    --letters: calc(0.0205 * var(--tall));
   }
 
   .picture .frame {
@@ -946,10 +1128,23 @@ legend {
     --bay: calc(1.7 * var(--m));
     --loop: calc(5.1 * var(--m));
     --mid: calc(1.16 * var(--m));
+    --near: 1.6;
+    --intro: min(calc(72cqw * var(--u)), calc(1.9 * var(--m)));
+    --pad: calc(24px * var(--u));
+    --col: min(calc((100cqw - 44px) / var(--near) * var(--u)), calc(var(--intro) - 36px * var(--u)));
+    --letters: min(max(calc(10.6px * var(--u)), calc(0.0118 * var(--tall))), calc(0.0165 * var(--tall)));
+    --biggest: calc(0.215 * var(--m));
+    --stand: 2;
+  }
+
+  .text .words {
+    columns: auto;
   }
 
   #wall .run::before,
-  #wall .pool::before {
+  #wall .pool::before,
+  #near:not(.room) .run::before,
+  #near:not(.room) .pool::before {
     background-image: image-set(url(../assets/gallery/narrow.avif) type('image/avif'), url(../assets/gallery/narrow.webp) type('image/webp'));
   }
 
@@ -1131,12 +1326,14 @@ legend {
       touch-action: pan-x pinch-zoom;
     }
 
-    #photo {
+    #photo,
+    .look {
       overscroll-behavior: contain;
       touch-action: pan-y pinch-zoom;
     }
 
-    #wall .run::before {
+    #wall .run::before,
+    #near:not(.room) .run::before {
       background-image: image-set(url(../assets/gallery/narrow.avif) type('image/avif'), url(../assets/gallery/narrow.webp) type('image/webp')), image-set(url(../assets/gallery/narrow-under.avif) type('image/avif'), url(../assets/gallery/narrow-under.webp) type('image/webp'));
     }
 
@@ -1146,7 +1343,7 @@ legend {
 
     .run::before {
       background-position: calc(100cqw + var(--side)) 0, calc(100cqw + var(--side)) var(--tall);
-      background-size: var(--loop) var(--tall), var(--loop) var(--under);
+      background-size: var(--loop) var(--tall), var(--loop) var(--floor);
     }
   }
 }

@@ -306,8 +306,11 @@ export class Wall {
     if (!rail.clientWidth || size === this.measured) return;
     this.measured = size;
     this.half = rail.clientWidth / 2;
-    this.bay = this.stops[0].offsetWidth;
+    // The first stop is the introduction, which is not as wide as the others.
+    this.bay = this.stops[this.stops.length - 1].offsetWidth;
     this.middles = this.stops.map((stop) => stop.offsetLeft + stop.offsetWidth / 2);
+    // You stand in front of it with the wall at its beginning.
+    this.middles[0] = Math.max(this.middles[0], this.half);
     const end = rail.scrollWidth - rail.clientWidth;
     this.places = this.middles.map((middle) => clamp(middle - this.half, 0, end));
     for (const thing of this.nearer) thing.middle = thing.el.offsetLeft + thing.el.offsetWidth / 2;

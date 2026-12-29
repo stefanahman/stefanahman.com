@@ -3,19 +3,20 @@
 // no loading. `open` says which address this is: the wall, a series or a photograph.
 import Arrow from './Arrow.astro';
 import Frame from './Frame.astro';
+import Intro from './Intro.astro';
 import PhotoPage from './PhotoPage.astro';
 import Walk from './Walk.astro';
 import benchAvif from '../../assets/gallery/bench.avif';
 import bench from '../../assets/gallery/bench.webp';
 import lamp from '../../assets/gallery/lamp.webp';
-import { GALLERY, isSeries, kr, SHAPES, type Photo, type Season } from '../../lib/gallery';
+import { GALLERY, isSeries, kr, SHAPES, type Photo, type Exhibition } from '../../lib/gallery';
 
 interface Props {
-  season: Season;
+  exhibition: Exhibition;
   open?: string;
 }
-const { season, open = '' } = Astro.props;
-const { wall, photos, series } = season;
+const { exhibition, open = '' } = Astro.props;
+const { wall, photos, series } = exhibition;
 
 const openPhoto = photos.find((photo) => photo.id === open);
 const openSeries = series.find((s) => s.id === open);
@@ -34,12 +35,12 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
   <main id="wall" class="layer" hidden={open !== ''}>
     <header>
       <a href="/">Stefan Åhman</a>
-      <span>{season.title}, {season.months}</span>
+      <span>{exhibition.title}, {exhibition.dates}</span>
     </header>
 
     <div class="rail" tabindex="-1">
       <div class="run">
-        <h1 class="name">{season.title}<small>{season.months}</small></h1>
+        <Intro title={exhibition.title} when={exhibition.dates} words={exhibition.words} first={open === ''} />
         {wall.map((piece, i) => (
           <div class="spot" style={`--n:${i}`}>
             <i class="stop"></i><div class="pool"></div><div class="shade"></div>
@@ -49,7 +50,7 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
                 href={address(piece.id)}
                 data-id={piece.id}
                 data-name={isSeries(piece) ? `${piece.title}, a series` : piece.title}
-                aria-label={isSeries(piece) ? `Enter the room: ${piece.title}, a series of four` : `Open ${piece.title}`}
+                aria-label={isSeries(piece) ? `See the series: ${piece.title}, four photographs` : `Open ${piece.title}`}
                 draggable="false"
               >
                 {isSeries(piece) ? (
@@ -62,13 +63,13 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
               </a>
               <p class="label">
                 <b>{piece.title}</b>
-                {isSeries(piece) ? <>Series of four<br />Enter its room</> : <>{piece.year}<br />Print from {from(piece)}</>}
+                {isSeries(piece) ? <>Series of four<br />See the series</> : <>{piece.year}<br />Print from {from(piece)}</>}
               </p>
             </div>
           </div>
         ))}
-        {Array.from({ length: wall.length + 1 }, (_, n) => (
-          <div class="lamp" style={`--n:${n}`}><img src={lamp.src} alt="" loading="lazy" draggable="false" /></div>
+        {wall.map((_, n) => (
+          <div class="lamp" style={`--n:${n + 1}`}><img src={lamp.src} alt="" loading="lazy" draggable="false" /></div>
         ))}
         {[2, 6].filter((n) => n < wall.length).map((n) => (
           <picture>
@@ -85,7 +86,7 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
     />
     <div class="note">
       <button type="button" id="motion" hidden></button>
-      {season.note && <span>{season.note}</span>}
+      {exhibition.note && <span>{exhibition.note}</span>}
     </div>
   </main>
 
@@ -94,15 +95,9 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
       <a class="back" href={GALLERY}><Arrow /><span>Back to the wall</span></a>
       <div class="rail">
         <div class="run">
-          <div class="spot" style="--n:0">
-            <i class="stop"></i><div class="pool"></div><div class="shade"></div>
-            <div class="words">
-              <h1>{s.title}</h1>
-              {s.words.map((words) => <p>{words}</p>)}
-            </div>
-          </div>
+          <Intro title={s.title} when={`A series of four, ${s.year}`} words={s.words} first={s === openSeries} room />
           {s.photos.map((photo, i) => (
-            <div class="spot" style={`--n:${i + 1}`}>
+            <div class="spot" style={`--n:${i}`}>
               <i class="stop"></i><div class="pool"></div><div class="shade"></div>
               <div class="hung">
                 <a class="work" href={address(photo.id)} data-id={photo.id} aria-label={`Open ${photo.title}`} draggable="false">
@@ -125,6 +120,11 @@ const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
     <div class="pane">{openPhoto && <PhotoPage photo={openPhoto} half="picture" first />}</div>
     <div class="pane">{openPhoto && <PhotoPage photo={openPhoto} half="story" />}</div>
     <Walk label="Walk between photographs" />
+  </section>
+
+  <section class="layer" id="near" aria-label="Introduction" hidden>
+    <button type="button" class="back"><Arrow /><span>Step back</span></button>
+    <div class="look" tabindex="-1"><div class="sheet"><div class="run"></div></div></div>
   </section>
 
   <p id="live" role="status" class="sr"></p>

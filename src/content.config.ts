@@ -16,15 +16,17 @@ const writing = defineCollection({
   }),
 });
 
-// The gallery: one file per season with what hangs where, and one file per
+// The gallery: one file per exhibition with what hangs where, and one file per
 // photograph with its picture beside it. The text of a photograph is its story.
 const printSize = z.string().regex(/^\d+x\d+$/, 'size in cm, like 30x40');
 
-const seasons = defineCollection({
+const exhibitions = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/gallery' }),
   schema: z.object({
     title: z.string(),
-    months: z.string(),
+    dates: z.string(),
+    // The introduction at the entrance, one text for each paragraph.
+    words: z.array(z.string()).min(1),
     note: z.string().optional(),
     prices: z.record(printSize, z.number().int().positive()),
     wall: z.array(
@@ -34,7 +36,7 @@ const seasons = defineCollection({
           series: z.string(),
           title: z.string(),
           year: z.number(),
-          words: z.array(z.string()),
+          words: z.array(z.string()).min(1),
           photos: z.array(z.string()).length(4, 'a series hangs as four frames'),
         }),
       ]),
@@ -55,4 +57,4 @@ const photos = defineCollection({
     }),
 });
 
-export const collections = { writing, seasons, photos };
+export const collections = { writing, exhibitions, photos };
