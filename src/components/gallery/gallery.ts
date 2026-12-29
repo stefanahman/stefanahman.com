@@ -509,6 +509,7 @@ if (isPhoto(place)) {
 async function arrive(): Promise<void> {
   const rail = one('.rail', wallEl);
   if (!still()) {
+    wallEl.classList.add('arriving');
     rail.style.scrollSnapType = 'none';
     rail.scrollLeft = one('.intro', rail).offsetWidth * 0.5;
   }
@@ -521,5 +522,8 @@ async function arrive(): Promise<void> {
     await Promise.all(first.map((img) => ready(img, 2500)));
     lights?.play();
   }
-  if (!still()) setTimeout(() => !wall.busy && place === WALL && wall.go(0, ARRIVE), 200);
+  if (still()) return;
+  setTimeout(() => !wall.busy && place === WALL && wall.go(0, ARRIVE), 200);
+  // The name stays away until you have arrived, also when you walk on at once.
+  setTimeout(() => wallEl.classList.remove('arriving'), 2400);
 }

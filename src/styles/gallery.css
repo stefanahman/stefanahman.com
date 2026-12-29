@@ -299,8 +299,8 @@ header span {
 
 .signature {
   display: block;
-  height: 3.6em;
-  margin-left: -0.2em;
+  height: 2.4em;
+  margin-left: -0.15em;
 }
 
 /* What the whole wall does when you tap it, in small letters on the wall. */
@@ -309,7 +309,7 @@ header span {
   right: 0;
   top: 50%;
   translate: 0 -50%;
-  font-size: min(11.5px, calc(var(--col) / 16));
+  font-size: min(11.5px, calc(var(--col) / 17.5));
   line-height: 1.4;
   opacity: 0.62;
   transition: opacity 0.3s;
@@ -331,13 +331,13 @@ header span {
 
 .signature path {
   fill: currentColor;
-  stroke: none;
 }
 
-/* Its light goes down when you walk on. */
+/* Its light goes down when you walk on. Down to its lower edge and not on the
+   floor, where it would show as a shade with a straight side. */
 .dusk {
   position: absolute;
-  inset: 0 0 var(--floor) -100cqw;
+  inset: 0 0 calc(var(--floor) + 0.141 * var(--tall)) -100cqw;
   background: rgba(3, 6, 5, 0.6);
   opacity: var(--d);
   pointer-events: none;
@@ -1076,13 +1076,25 @@ legend {
 
 /* ---- other windows ---- */
 
-/* The introduction says which exhibition it is. */
-header span {
-  transition: opacity 0.4s;
+/* The introduction has the title and a signature. Both names come up here on the
+   way to the first photograph. */
+#wall > header {
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
 }
 
-#wall:has(.intro.on) header span {
+#wall.arriving > header,
+#wall:has(.intro.on) > header {
   opacity: 0;
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  #wall:has(.intro.on) > header {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 
 @container (max-aspect-ratio: 3/2) {

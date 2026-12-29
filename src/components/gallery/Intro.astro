@@ -26,7 +26,7 @@ const tall = '(max-aspect-ratio: 6/5)';
 const longest = Math.max(title.length < 13 ? title.length * 0.85 : 0, ...`${title} ${when}`.split(' ').map((word) => word.length));
 ---
 
-<div class="spot intro" style={`--long:${longest}`}>
+<div class:list={['spot intro', { on: first }]} style={`--long:${longest}`}>
   <i class="stop"></i>
   {/* The wall goes on past the window, as its own mirror image. */}
   {['stand beyond', 'stand'].map((name) => (
@@ -52,7 +52,7 @@ const longest = Math.max(title.length < 13 ? title.length * 0.85 : 0, ...`${titl
       <i class="air"></i>
       <div class="words">{words.map((paragraph) => <p>{paragraph}</p>)}</div>
       <div class="end">
-        <Signature class="signature" role="img" aria-label="Signed by Stefan" />
+        <Signature class="signature" role="img" aria-label="Signed by Stefan Åhman" />
         <span class="hint" aria-hidden="true"></span>
       </div>
     </div>
