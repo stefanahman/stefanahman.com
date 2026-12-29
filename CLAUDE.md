@@ -8,6 +8,17 @@ Stefan is the creator and makes the choices. On decisions with real alternatives
 
 Posts live in `src/content/writing/` as `.md`, or `.mdx` when using components (e.g. `Term`, the hover-translation tooltip in `src/components/Term.astro`). Frontmatter: `description` required, at least one main tag (`tech` or `life`) required for the RSS topic feeds, `draft: true` keeps a post out of production, `related: [slug, ...]` overrides the tag-based related-posts matching, `image` overrides the default OG image.
 
+## gallery
+
+`/gallery/` is a wall of photographs sold as prints. Unlisted for now (noindex, no menu item, not in the sitemap or llms.txt). Content is text, in `src/content/gallery/`:
+
+- `<season>.yaml`: the season's title and months, the prices per size, and what hangs on the wall from left to right. A series is four photographs with its own room.
+- `<season>/<name>.md` with `<name>.jpg` beside it: title, year, alt text, one Stripe payment link per size, and the story as the text. The file name becomes the address, `/gallery/<name>/`, so it never changes once it is public, and is never reused.
+
+Photographs are web copies, at most 1600 px on the long side, cropped to 3:2, 4:5 or square (the frames in `src/assets/gallery/` exist in those shapes). The repo is public: never commit a print-size original. A payment link charges the price it was made with, so a new price needs new links.
+
+To hang a new season, add its files and set `SEASON` in `src/lib/gallery.ts`. The build fails when something that hangs is missing a file or a link.
+
 ## companion posts
 
 For a topic with both a life and a tech dimension, prefer two companion posts over one dual-audience post. Life post keeps its reflective register; tech post can go into setup, code, dir structure, decision archaeology. Cross-link them via `related: [slug]` in both frontmatters, and inline at natural moments with varied anchor text ("the engineering companion" / "the reflection that made me build this"). Same anchor twice dilutes signals.

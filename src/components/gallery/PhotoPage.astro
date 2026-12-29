@@ -1,0 +1,80 @@
+---
+// The page of one photograph: the picture on the left, its story and the order
+// on the right. The two halves are siblings, so each can slide in its own pane.
+import { render } from 'astro:content';
+import Frame from './Frame.astro';
+import { cm, kr, SHAPES, type Photo } from '../../lib/gallery';
+
+interface Props {
+  photo: Photo;
+  half: 'picture' | 'story';
+  first?: boolean;
+}
+const { photo, half, first } = Astro.props;
+const { Content } = await render(photo.entry);
+
+const { w, h } = SHAPES[photo.shape];
+// The same sums as .picture .frame in gallery.css.
+const sizes =
+  `(max-width: 900px) and (max-aspect-ratio: 3/2) min(${((80 * w) / (w + 0.4)).toFixed(0)}vw, ${((42 * w) / (h + 0.4)).toFixed(0)}vh), ` +
+  `min(${((56 * w) / (w + 0.4)).toFixed(0)}vw, ${((71 * w) / (h + 0.4)).toFixed(0)}vh)`;
+
+// How large each size looks beside the largest. The square root keeps the
+// smaller ones big enough to look at.
+const longest = (size: string) => Math.max(...size.split('x').map(Number));
+const most = Math.max(...photo.prints.map((print) => longest(print.size)));
+const scale = (size: string) => Math.sqrt(longest(size) / most).toFixed(3);
+
+const start = photo.prints[photo.prints.length - 1];
+const finishes = [
+  ['none', 'No frame'],
+  ['oak', 'Oak'],
+  ['black', 'Black'],
+];
+---
+
+{half === 'picture' && (
+  <div class="picture" data-finish="oak" style="--s:1">
+    <Frame photo={photo} finishes={['oak', 'black']} sizes={sizes} first={first} />
+  </div>
+)}
+
+{half === 'story' && (
+  <div class="story">
+    <h1>{photo.title}</h1>
+    <p class="quiet">{photo.series ? `From the series ${photo.series.title}, ${photo.year}` : photo.year}</p>
+    <Content />
+    <fieldset>
+      <legend>Print</legend>
+      <div class="pick">
+        {photo.prints.map((print) => (
+          <label>
+            <input
+              type="radio"
+              name={`size-${photo.id}`}
+              value={print.size}
+              checked={print === start}
+              data-scale={scale(print.size)}
+              data-price={kr(print.price)}
+              data-link={print.link}
+            />
+            <span>{cm(print.size)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>See it in a frame</legend>
+      <div class="pick">
+        {finishes.map(([value, name]) => (
+          <label>
+            <input type="radio" name={`finish-${photo.id}`} value={value} checked={value === 'oak'} />
+            <span>{name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <a class="order" href={start.link}>Order print, <span class="price">{kr(start.price)}</span></a>
+    <p class="quiet terms">Matte fine art paper, printed to order. Sold without a frame. VAT and delivery in Sweden included.</p>
+  </div>
+)}

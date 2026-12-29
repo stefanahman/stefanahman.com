@@ -1,0 +1,20 @@
+---
+// The arrows at the bottom, with a dot for each stop when there are stops.
+import Arrow from './Arrow.astro';
+
+interface Props {
+  label: string;
+  stops?: string[];
+}
+const { label, stops = [] } = Astro.props;
+---
+
+<nav class="walk" aria-label={label}>
+  <button type="button" data-step="-1" aria-label="Previous photograph"><Arrow /></button>
+  {stops.length > 0 && (
+    <div class="dots">
+      {stops.map((stop, i) => <button type="button" data-stop={i} aria-label={stop}></button>)}
+    </div>
+  )}
+  <button type="button" data-step="1" aria-label="Next photograph"><Arrow to="right" /></button>
+</nav>

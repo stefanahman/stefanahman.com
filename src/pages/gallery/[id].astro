@@ -1,0 +1,33 @@
+---
+// One address for each photograph and each series, all opening the same gallery.
+import { getImage } from 'astro:assets';
+import GalleryLayout from '../../layouts/GalleryLayout.astro';
+import Gallery from '../../components/gallery/Gallery.astro';
+import { getSeason, isSeries, type Photo, type Season, type Series } from '../../lib/gallery';
+
+export async function getStaticPaths() {
+  const season = await getSeason();
+  return [...season.photos, ...season.series].map((piece) => ({
+    params: { id: piece.id },
+    props: { season, piece },
+  }));
+}
+
+interface Props {
+  season: Season;
+  piece: Photo | Series;
+}
+const { season, piece } = Astro.props;
+
+// The picture shown when the link is shared.
+const { image } = isSeries(piece) ? piece.photos[0] : piece;
+const preview = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+
+const description = isSeries(piece)
+  ? `${piece.title}, a series of four photographs by Stefan Åhman, ${piece.year}. Each one can be ordered as a print.`
+  : `${piece.title}, a photograph by Stefan Åhman, ${piece.year}. It can be ordered as a print.`;
+---
+
+<GalleryLayout title={piece.title} description={description} image={preview.src} noindex>
+  <Gallery season={season} open={piece.id} />
+</GalleryLayout>

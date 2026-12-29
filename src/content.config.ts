@@ -16,4 +16,43 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { writing };
+// The gallery: one file per season with what hangs where, and one file per
+// photograph with its picture beside it. The text of a photograph is its story.
+const printSize = z.string().regex(/^\d+x\d+$/, 'size in cm, like 30x40');
+
+const seasons = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/gallery' }),
+  schema: z.object({
+    title: z.string(),
+    months: z.string(),
+    note: z.string().optional(),
+    prices: z.record(printSize, z.number().int().positive()),
+    wall: z.array(
+      z.union([
+        z.string(),
+        z.object({
+          series: z.string(),
+          title: z.string(),
+          year: z.number(),
+          words: z.array(z.string()),
+          photos: z.array(z.string()).length(4, 'a series hangs as four frames'),
+        }),
+      ]),
+    ),
+  }),
+});
+
+const photos = defineCollection({
+  loader: glob({ pattern: '*/*.md', base: './src/content/gallery' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      year: z.number(),
+      image: image(),
+      alt: z.string(),
+      // The Stripe payment link for this photograph in each size.
+      links: z.record(printSize, z.url().startsWith('https://buy.stripe.com/')),
+    }),
+});
+
+export const collections = { writing, seasons, photos };

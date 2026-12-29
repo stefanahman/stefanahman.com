@@ -1,0 +1,18 @@
+---
+// Unlisted while it is being built: public for anyone with the link, but not in
+// the navigation, the sitemap or llms.txt, and marked noindex.
+import GalleryLayout from '../../layouts/GalleryLayout.astro';
+import Gallery from '../../components/gallery/Gallery.astro';
+import { getSeason } from '../../lib/gallery';
+
+const season = await getSeason();
+---
+
+<GalleryLayout
+  title="Gallery"
+  description={`Photographs by Stefan Åhman, hung for ${season.title.toLowerCase()}, ${season.months}. Every one can be ordered as a print.`}
+  noindex
+  wall
+>
+  <Gallery season={season} />
+</GalleryLayout>

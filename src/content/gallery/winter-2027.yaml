@@ -1,0 +1,30 @@
+title: Winter
+months: January to March
+
+# Shown small at the bottom of the wall. Remove it when the real photographs hang.
+note: Placeholder pictures and titles
+
+# What a print costs, by size in cm, with VAT and delivery in Sweden included.
+# The payment links in winter-2027/ charge what they were made with: a new price
+# here needs new links there.
+prices:
+  30x40: 1000
+  50x70: 1500
+
+# What hangs on the wall, from left to right. A name is a file in winter-2027/.
+# A series hangs as one piece and opens its own room.
+wall:
+  - fog-over-the-rock
+  - end-of-the-jetty
+  - last-minute-of-sun
+  - series: first-snow
+    title: First snow
+    year: 2026
+    words:
+      - "Your words about the series go here: what ties the four pictures together, and why they hang in this order."
+      - Four photographs, sold one by one.
+    photos: [the-tree, the-fence, the-walker, the-treeline]
+  - seven-ridges
+  - pines-no-wind
+  - someone-is-home
+  - window-at-three

@@ -1,0 +1,29 @@
+---
+// The gallery fills the window and has its own look, so it shares the site's
+// <head> and nothing else.
+import '@fontsource-variable/albert-sans/index.css';
+import '../styles/gallery.css';
+import Head, { type Props as HeadProps } from '../components/Head.astro';
+import narrow from '../assets/gallery/narrow.webp';
+import wide from '../assets/gallery/wide.webp';
+
+type Props = HeadProps & {
+  /** The visitor arrives at the wall, so fetch its surface first. */
+  wall?: boolean;
+};
+const { wall = false, ...head } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head {...head} themeColor="#0d1310" />
+    {wall && (
+      <link rel="preload" as="image" href={wide.src} fetchpriority="high" media="not (max-aspect-ratio: 6/5)" />
+      <link rel="preload" as="image" href={narrow.src} fetchpriority="high" media="(max-aspect-ratio: 6/5)" />
+    )}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

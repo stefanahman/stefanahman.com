@@ -1,0 +1,5 @@
+---
+const { to = 'left' } = Astro.props as { to?: 'left' | 'right' };
+---
+
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d={to === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}></path></svg>

@@ -1,0 +1,137 @@
+---
+// The whole gallery is in every one of its pages, so walking between them needs
+// no loading. `open` says which address this is: the wall, a series or a photograph.
+import Arrow from './Arrow.astro';
+import Frame from './Frame.astro';
+import PhotoPage from './PhotoPage.astro';
+import Walk from './Walk.astro';
+import bench from '../../assets/gallery/bench.webp';
+import lamp from '../../assets/gallery/lamp.webp';
+import { GALLERY, isSeries, kr, SHAPES, type Photo, type Season } from '../../lib/gallery';
+
+interface Props {
+  season: Season;
+  open?: string;
+}
+const { season, open = '' } = Astro.props;
+const { wall, photos, series } = season;
+
+const openPhoto = photos.find((photo) => photo.id === open);
+const openSeries = series.find((s) => s.id === open);
+const address = (id: string) => `${GALLERY}${id}/`;
+const from = (photo: Photo) => kr(Math.min(...photo.prints.map((print) => print.price)));
+
+// The wall is 3.2 m high and as tall as the window, so a metre is 31.25vh.
+const sizes = (photo: Photo, [wide, narrow]: readonly [number, number]) => {
+  const vh = (k: number) => `${(SHAPES[photo.shape].w * k * 31.25).toFixed(0)}vh`;
+  return `(max-aspect-ratio: 6/5) ${vh(narrow)}, ${vh(wide)}`;
+};
+const hung = (photo: Photo) => sizes(photo, SHAPES[photo.shape].wall);
+---
+
+<div class="gallery" id="gallery" data-home={GALLERY} data-open={open}>
+  <main id="wall" class="layer" hidden={open !== ''}>
+    <header>
+      <a href="/">Stefan Åhman</a>
+      <span>{season.title}, {season.months}</span>
+    </header>
+
+    <div class="rail" tabindex="-1">
+      <div class="run">
+        <h1 class="name">{season.title}<small>{season.months}</small></h1>
+        {wall.map((piece, i) => (
+          <div class="spot">
+            <i class="stop"></i><div class="shade"></div><div class="pool"></div>
+            <div class="hung">
+              <a
+                class="work"
+                href={address(piece.id)}
+                data-id={piece.id}
+                data-name={isSeries(piece) ? `${piece.title}, a series` : piece.title}
+                aria-label={isSeries(piece) ? `Enter the room: ${piece.title}, a series of four` : `Open ${piece.title}`}
+                draggable="false"
+              >
+                {isSeries(piece) ? (
+                  <span class="four">
+                    {piece.photos.map((photo) => <Frame photo={photo} sizes={sizes(photo, [0.45, 0.33])} />)}
+                  </span>
+                ) : (
+                  <Frame photo={piece} sizes={hung(piece)} first={i === 0 && open === ''} />
+                )}
+              </a>
+              <p class="label">
+                <b>{piece.title}</b>
+                {isSeries(piece) ? <>Series of four<br />Enter its room</> : <>{piece.year}<br />Print from {from(piece)}</>}
+              </p>
+            </div>
+          </div>
+        ))}
+        {Array.from({ length: wall.length + 1 }, (_, n) => (
+          <div class="lamp" style={`--n:${n}`}><img src={lamp.src} alt="" draggable="false" /></div>
+        ))}
+        {[2, 6].filter((n) => n < wall.length).map((n) => (
+          <img class="bench" style={`--n:${n}`} src={bench.src} alt="" loading="lazy" draggable="false" />
+        ))}
+      </div>
+    </div>
+
+    <Walk
+      label="Walk along the wall"
+      stops={wall.map((piece) => (isSeries(piece) ? `${piece.title}, series` : piece.title))}
+    />
+    <div class="note">
+      <button type="button" id="motion" hidden></button>
+      {season.note && <span>{season.note}</span>}
+    </div>
+  </main>
+
+  {series.map((s) => (
+    <section class="layer room" data-id={s.id} aria-label={`${s.title}, a series`} hidden={s !== openSeries}>
+      <a class="back" href={GALLERY}><Arrow /><span>Back to the wall</span></a>
+      <div class="rail">
+        <div class="run">
+          <div class="spot">
+            <i class="stop"></i><div class="shade"></div><div class="pool"></div>
+            <div class="words">
+              <h1>{s.title}</h1>
+              {s.words.map((words) => <p>{words}</p>)}
+            </div>
+          </div>
+          {s.photos.map((photo) => (
+            <div class="spot">
+              <i class="stop"></i><div class="shade"></div><div class="pool"></div>
+              <div class="hung">
+                <a class="work" href={address(photo.id)} data-id={photo.id} aria-label={`Open ${photo.title}`} draggable="false">
+                  <Frame photo={photo} sizes={sizes(photo, [0.72, 0.76])} />
+                </a>
+                <p class="label"><b>{photo.title}</b></p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Walk label="Walk along the series" stops={s.photos.map((photo) => photo.title)} />
+    </section>
+  ))}
+
+  <section class="layer" id="photo" aria-label="Photograph and print" hidden={!openPhoto}>
+    <a class="back" href={openPhoto?.series ? address(openPhoto.series.id) : GALLERY}>
+      <Arrow /><span>{openPhoto?.series ? 'Back to the series' : 'Back to the wall'}</span>
+    </a>
+    <div class="pane">{openPhoto && <PhotoPage photo={openPhoto} half="picture" first />}</div>
+    <div class="pane">{openPhoto && <PhotoPage photo={openPhoto} half="story" />}</div>
+    <Walk label="Walk between photographs" />
+  </section>
+
+  <p id="live" role="status" class="sr"></p>
+  {open === '' && <div id="dark" aria-hidden="true"></div>}
+</div>
+
+{photos.map((photo) => (
+  <template data-id={photo.id} data-title={photo.title} data-series={photo.series?.id}>
+    <PhotoPage photo={photo} half="picture" />
+    <PhotoPage photo={photo} half="story" />
+  </template>
+))}
+
+<script src="./gallery.ts"></script>
