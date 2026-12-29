@@ -1,15 +1,18 @@
 // Turns one self-contained HTML file into an unlisted, encrypted page:
-//   node scripts/seal-page.mjs page.html
+//   node scripts/seal-page.mjs page.html [link]
 // Writes public/l/<id>/ and prints the link. This repo is public, so only the
 // ciphertext is stored here. The key exists only in the link, after the #,
 // which browsers do not send to the server. Lose the link and the page is gone.
+// Pass an existing link to replace that page's content and keep the link working.
 // To take a page down, delete its folder.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { randomBytes, webcrypto } from 'node:crypto';
 
 const html = await readFile(process.argv[2]);
-const id = randomBytes(9).toString('base64url');
-const key = randomBytes(16);
+const link = process.argv[3]?.match(/\/l\/([\w-]{12})\/#([\w-]{22})$/);
+if (process.argv[3] && !link) throw new Error('That is not a complete /l/ link');
+const id = link ? link[1] : randomBytes(9).toString('base64url');
+const key = link ? Buffer.from(link[2], 'base64url') : randomBytes(16);
 const iv = randomBytes(12);
 const k = await webcrypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt']);
 const sealed = Buffer.from(await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, html));
