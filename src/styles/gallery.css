@@ -151,13 +151,29 @@ header span {
   display: flex;
   width: max-content;
   height: 100%;
-  padding-inline: var(--side);
-  background: 0 0 / var(--loop) var(--tall) repeat-x content-box border-box;
+  padding-inline: var(--side) max(0px, calc((100cqw - var(--bay)) / 2));
+  /* What sticks out of the run is drawn, but adds nothing to scroll to. */
+  contain: layout;
+}
+
+/* The wall and its floor. They go on for a whole window past both ends: a phone
+   lets you pull the wall further than its last photograph before it swings back. */
+.run::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -100cqw;
+  background-position: calc(100cqw + var(--side)) 0;
+  background-size: var(--loop) var(--tall);
+  background-repeat: repeat-x;
+  pointer-events: none;
+  /* Its own layer, or Safari leaves out what lies before the first photograph. */
+  will-change: transform;
 }
 
 /* The picture of the wall. Named here and not in a variable, which would make
    the browser draw the wall again in every frame that --d changes. */
-.run,
+.run::before,
 .pool::before {
   background-image: image-set(url(../assets/gallery/wide.avif) type('image/avif'), url(../assets/gallery/wide.webp) type('image/webp'));
 }
@@ -565,14 +581,13 @@ header span {
   background: #1a0d08;
 }
 
-.room .run,
+.room .run::before,
 .room .pool::before {
   background-image: image-set(url(../assets/gallery/clay.avif) type('image/avif'), url(../assets/gallery/clay.webp) type('image/webp'));
 }
 
 .room .run {
-  padding-left: max(0px, min(calc(0.3 * var(--m)), calc(50cqw - var(--bay) / 2)));
-  padding-right: max(0px, calc((100cqw - var(--bay)) / 2));
+  --side: max(0px, min(calc(0.3 * var(--m)), calc(50cqw - var(--bay) / 2)));
 }
 
 .room .frame {
@@ -892,7 +907,7 @@ legend {
     --mid: calc(1.16 * var(--m));
   }
 
-  #wall .run,
+  #wall .run::before,
   #wall .pool::before {
     background-image: image-set(url(../assets/gallery/narrow.avif) type('image/avif'), url(../assets/gallery/narrow.webp) type('image/webp'));
   }
@@ -978,9 +993,18 @@ legend {
 
 /* The photograph above, its story below. */
 @container (max-width: 900px) and (max-aspect-ratio: 3/2) {
+  /* Pulled down, a phone shows what is behind the page above its top edge: the
+     colours along the top of the wall. Pulled up, it is paper. */
   #photo {
     display: block;
     overflow: hidden auto;
+    background:
+      linear-gradient(90deg, #020909, #161f1b 12%, #425344 25%, #6b806b 38%, #6b7f6b 50%, #627662 62%, #445646 75%, #17221c 88%, #02090a) 0 0 / 100% 50% no-repeat,
+      var(--paper);
+  }
+
+  .pane + .pane {
+    background: var(--paper);
   }
 
   .pane,
@@ -1051,16 +1075,16 @@ legend {
       touch-action: pan-y pinch-zoom;
     }
 
-    #wall .run {
+    #wall .run::before {
       background-image: image-set(url(../assets/gallery/narrow.avif) type('image/avif'), url(../assets/gallery/narrow.webp) type('image/webp')), image-set(url(../assets/gallery/narrow-under.avif) type('image/avif'), url(../assets/gallery/narrow-under.webp) type('image/webp'));
     }
 
-    .room .run {
+    .room .run::before {
       background-image: image-set(url(../assets/gallery/clay.avif) type('image/avif'), url(../assets/gallery/clay.webp) type('image/webp')), image-set(url(../assets/gallery/clay-under.avif) type('image/avif'), url(../assets/gallery/clay-under.webp) type('image/webp'));
     }
 
-    .run {
-      background-position: 0 0, 0 var(--tall);
+    .run::before {
+      background-position: calc(100cqw + var(--side)) 0, calc(100cqw + var(--side)) var(--tall);
       background-size: var(--loop) var(--tall), var(--loop) var(--under);
     }
   }
