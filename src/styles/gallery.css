@@ -160,7 +160,9 @@ header span {
   --o: 0;
 
   position: relative;
-  flex: 0 0 var(--bay);
+  /* A width, not a flex-basis: Safari leaves the basis out when it works out how long the wall is. */
+  flex: none;
+  width: var(--bay);
   height: 100%;
 }
 
