@@ -1011,6 +1011,51 @@ legend {
   }
 }
 
+/* ---- under Safari's buttons on an iPhone ----
+
+   Safari's address bar floats over the page, and what it covers belongs to
+   Safari: anything fixed to the window stops above it, and the rest gets one
+   flat colour. Only a page longer than the window is seen behind it. So here the
+   page is longer, with more floor, and a finger cannot scroll it up or down. */
 :root {
   --under: 0px;
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (orientation: portrait) and (max-width: 500px) {
+    :root {
+      --under: 120px;
+    }
+
+    html {
+      overscroll-behavior: none;
+    }
+
+    body {
+      overflow: visible;
+      touch-action: pan-x pinch-zoom;
+    }
+
+    .rail {
+      touch-action: pan-x pinch-zoom;
+    }
+
+    #photo {
+      overscroll-behavior: contain;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    #wall .run {
+      background-image: image-set(url(../assets/gallery/narrow.avif) type('image/avif'), url(../assets/gallery/narrow.webp) type('image/webp')), image-set(url(../assets/gallery/narrow-under.avif) type('image/avif'), url(../assets/gallery/narrow-under.webp) type('image/webp'));
+    }
+
+    .room .run {
+      background-image: image-set(url(../assets/gallery/clay.avif) type('image/avif'), url(../assets/gallery/clay.webp) type('image/webp')), image-set(url(../assets/gallery/clay-under.avif) type('image/avif'), url(../assets/gallery/clay-under.webp) type('image/webp'));
+    }
+
+    .run {
+      background-position: 0 0, 0 var(--tall);
+      background-size: var(--loop) var(--tall), var(--loop) var(--under);
+    }
+  }
 }
