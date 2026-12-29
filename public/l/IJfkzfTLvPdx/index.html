@@ -10,7 +10,7 @@
 try {
   const raw = Uint8Array.from(atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const res = await fetch('page.bin');
+  const res = await fetch('page.bin?v=d58dc2c38bc3690b1f8662d4');
   if (!res.ok) throw new Error(res.status);
   const buf = await res.arrayBuffer();
   const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));

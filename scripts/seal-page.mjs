@@ -17,6 +17,7 @@ const iv = randomBytes(12);
 const k = await webcrypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt']);
 const sealed = Buffer.from(await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, html));
 
+// ?v= changes with every seal, so a cached copy of an older version is never used.
 const shell = `<!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,7 +30,7 @@ const shell = `<!DOCTYPE html>
 try {
   const raw = Uint8Array.from(atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-  const res = await fetch('page.bin');
+  const res = await fetch('page.bin?v=${iv.toString('hex')}');
   if (!res.ok) throw new Error(res.status);
   const buf = await res.arrayBuffer();
   const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
