@@ -268,6 +268,7 @@ header span {
   font-size: var(--title);
   line-height: 1.03;
   letter-spacing: -0.025em;
+  text-wrap: balance;
   color: #ece4d4;
 }
 
