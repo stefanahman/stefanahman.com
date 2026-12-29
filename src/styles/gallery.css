@@ -1027,8 +1027,14 @@ legend {
       --under: 120px;
     }
 
+    /* The page cannot be scrolled, so it should not show a scroll bar either. */
     html {
       overscroll-behavior: none;
+      scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar {
+      display: none;
     }
 
     body {
