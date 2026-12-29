@@ -19,6 +19,10 @@ const { wall = false, ...head } = Astro.props;
 <html lang="en">
   <head>
     <Head {...head} themeColor="#0d1310" />
+    {/* Chrome on Android lets the floor run on under its bottom strip when the page asks for it. Safari does not, and has its own way: see the end of gallery.css. */}
+    <script is:inline>
+      if (/Android/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover';
+    </script>
     <link rel="preload" as="font" type="font/woff2" href={letters} crossorigin />
     {wall && (
       <link rel="preload" as="image" type="image/avif" href={wide.src} fetchpriority="high" media="not (max-aspect-ratio: 6/5)" />

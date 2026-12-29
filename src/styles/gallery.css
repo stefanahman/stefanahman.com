@@ -20,9 +20,14 @@ body {
   font: 16px/1.5 'Albert Sans Variable', Avenir, 'Segoe UI', sans-serif;
   color: var(--ink);
   /* Safari paints its own strips above and below the page in this colour: the top of the wall. */
-  background: #050f10;
+  --strip: #050f10;
+  background: var(--strip);
   color-scheme: dark;
   overflow: hidden;
+}
+
+body:has(.room:not([hidden])) {
+  --strip: #170e0d;
 }
 
 button {
@@ -98,7 +103,7 @@ svg path {
 header {
   position: absolute;
   z-index: 5;
-  left: 28px;
+  left: calc(28px + var(--left));
   top: 22px;
   line-height: 1.35;
   pointer-events: none;
@@ -394,7 +399,7 @@ header span {
 .name {
   position: absolute;
   z-index: 2;
-  left: calc(50cqw - 2.48 * var(--m));
+  left: max(28px, calc(50cqw - 2.48 * var(--m)));
   top: calc(1.02 * var(--m));
   margin: 0;
   font-weight: 500;
@@ -461,7 +466,7 @@ header span {
 .walk {
   position: absolute;
   z-index: 4;
-  bottom: 18px;
+  bottom: calc(18px + var(--edge));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -539,8 +544,8 @@ header span {
 .note {
   position: absolute;
   z-index: 3;
-  left: 28px;
-  bottom: 32px;
+  left: calc(28px + var(--left));
+  bottom: calc(32px + var(--edge));
   /* Clear of the arrows in the middle. */
   max-width: calc(50cqw - 165px);
   font-size: 14px;
@@ -561,7 +566,7 @@ header span {
   position: absolute;
   z-index: 12;
   top: 20px;
-  left: 22px;
+  left: calc(22px + var(--left));
   width: auto;
   padding: 0 20px 0 12px;
   display: flex;
@@ -886,16 +891,52 @@ legend {
 
   header {
     top: auto;
-    bottom: 54px;
+    bottom: calc(54px + var(--edge));
   }
 
   .note {
-    bottom: 26px;
+    bottom: calc(26px + var(--edge));
   }
 
   /* Room for the switch that visitors with less motion get. */
   .gallery:has(#motion:not([hidden])) header {
-    bottom: 108px;
+    bottom: calc(108px + var(--edge));
+  }
+}
+
+/* A phone held sideways. */
+@container (max-height: 480px) and (min-aspect-ratio: 6/5) {
+  .back {
+    top: 14px;
+    left: calc(14px + var(--left));
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .back span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .words {
+    top: 70px;
+    transform: translate(-50%, 0);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .words h1 {
+    margin-bottom: 8px;
+    font-size: 24px;
+  }
+
+  .words p {
+    margin-bottom: 8px;
+  }
+
+  .picture .frame {
+    --S: calc(min(56cqw / var(--ow), 62cqh / var(--oh)) * var(--s));
   }
 }
 
@@ -959,7 +1000,7 @@ legend {
   .note {
     left: 0;
     right: 0;
-    bottom: calc(78px + var(--under));
+    bottom: calc(78px + var(--under) + var(--edge));
     max-width: none;
     text-align: center;
   }
@@ -969,7 +1010,7 @@ legend {
   }
 
   .walk {
-    bottom: calc(14px + var(--under));
+    bottom: calc(14px + var(--under) + var(--edge));
   }
 
   header,
@@ -987,20 +1028,18 @@ legend {
 
   .back {
     top: 14px;
-    left: 12px;
+    left: calc(12px + var(--left));
   }
 }
 
 /* The photograph above, its story below. */
 @container (max-width: 900px) and (max-aspect-ratio: 3/2) {
   /* Pulled down, a phone shows what is behind the page above its top edge: the
-     colours along the top of the wall. Pulled up, it is paper. */
+     colour of Safari's strip. Pulled up, it is paper. */
   #photo {
     display: block;
     overflow: hidden auto;
-    background:
-      linear-gradient(90deg, #020909, #161f1b 12%, #425344 25%, #6b806b 38%, #6b7f6b 50%, #627662 62%, #445646 75%, #17221c 88%, #02090a) 0 0 / 100% 50% no-repeat,
-      var(--paper);
+    background: linear-gradient(var(--strip) 50%, var(--paper) 50%);
   }
 
   .pane + .pane {
@@ -1015,11 +1054,12 @@ legend {
 
   .picture {
     height: calc(0.62 * var(--tall));
-    padding: 44px 0 72px;
+    /* The button above and the arrows below stay clear of the frame. */
+    padding: 64px 0 76px;
   }
 
   .picture .frame {
-    --S: calc(min(80cqw / var(--ow), 0.42 * var(--tall) / var(--oh)) * var(--s));
+    --S: calc(min(80cqw / var(--ow), 0.42 * var(--tall) / var(--oh), (0.62 * var(--tall) - 140px) / var(--oh)) * var(--s));
   }
 
   #photo .walk {
@@ -1029,7 +1069,7 @@ legend {
   }
 
   .story {
-    padding: 26px 20px calc(40px + var(--under));
+    padding: 26px 20px calc(40px + var(--under) + var(--edge));
     max-width: 640px;
     margin: auto;
   }
@@ -1043,9 +1083,29 @@ legend {
    page is longer, with more floor, and a finger cannot scroll it up or down. */
 :root {
   --under: 0px;
+  /* What a phone keeps for its own buttons, where the page reaches the edges of the screen. */
+  --edge: env(safe-area-inset-bottom, 0px);
+  --left: env(safe-area-inset-left, 0px);
 }
 
 @supports (-webkit-touch-callout: none) {
+  /* The strip behind the clock has one flat colour, so the wall comes out of that colour. */
+  .layer::before,
+  .picture::before {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: 64px;
+    background: linear-gradient(var(--strip), transparent);
+    pointer-events: none;
+  }
+
+  /* Here it scrolls along with the picture. */
+  #photo::before {
+    display: none;
+  }
+
   @media (orientation: portrait) and (max-width: 500px) {
     :root {
       --under: 120px;
