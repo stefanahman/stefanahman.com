@@ -1096,7 +1096,8 @@ legend {
     position: absolute;
     z-index: 3;
     inset: 0 0 auto;
-    height: 64px;
+    /* Short on a phone held sideways, where the frames hang close to the top. */
+    height: min(64px, 9cqh);
     background: linear-gradient(var(--strip), transparent);
     pointer-events: none;
   }
