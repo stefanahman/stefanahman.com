@@ -16,6 +16,7 @@ export interface Props {
   tags?: string[];
   breadcrumbs?: Crumb[];
   image?: string;
+  imageSize?: { width: number; height: number };
   // An unlisted page: reachable by link, and search engines are asked to leave it out.
   noindex?: boolean;
   // The browser's own bars take this colour.
@@ -31,6 +32,7 @@ const {
   tags = [],
   breadcrumbs = [],
   image = '/og-default.png',
+  imageSize = { width: 1200, height: 630 },
   noindex = false,
   themeColor = '#1c211b',
 } = Astro.props;
@@ -128,8 +130,8 @@ const articleJsonLd =
 <meta property="og:type" content={type} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={imageUrl} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content={String(imageSize.width)} />
+<meta property="og:image:height" content={String(imageSize.height)} />
 <meta property="og:image:alt" content={title ?? SITE_TITLE} />
 {type === 'article' && pubDate && (
   <meta property="article:published_time" content={pubDate.toISOString()} />

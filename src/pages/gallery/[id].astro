@@ -19,15 +19,18 @@ interface Props {
 }
 const { exhibition, piece } = Astro.props;
 
-// The picture shown when the link is shared.
+// The picture shown when the link is shared. Astro never enlarges, so a standing
+// photograph gives a smaller one of the same shape.
 const { image } = isSeries(piece) ? piece.photos[0] : piece;
-const preview = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+const width = Math.min(1200, image.width);
+const imageSize = { width, height: Math.round((width * 630) / 1200) };
+const preview = await getImage({ src: image, ...imageSize, fit: 'cover', format: 'jpg', quality: 82 });
 
 const description = isSeries(piece)
   ? `${piece.title}, a series of four photographs by Stefan Åhman, ${piece.year}. Each one can be ordered as a print.`
   : `${piece.title}, a photograph by Stefan Åhman, ${piece.year}. It can be ordered as a print.`;
 ---
 
-<GalleryLayout title={piece.title} description={description} image={preview.src} noindex>
+<GalleryLayout title={piece.title} description={description} image={preview.src} imageSize={imageSize} noindex>
   <Gallery exhibition={exhibition} open={piece.id} />
 </GalleryLayout>
