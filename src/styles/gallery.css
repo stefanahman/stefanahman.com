@@ -942,8 +942,22 @@ header,
 }
 
 .story .terms {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.story .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   margin: 0;
   font-size: 15px;
+}
+
+.links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 fieldset {

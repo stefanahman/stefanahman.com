@@ -57,4 +57,10 @@ const photos = defineCollection({
     }),
 });
 
-export const collections = { writing, exhibitions, photos };
+// What the shop has to say: the terms and the privacy policy, in Swedish.
+const shop = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/shop' }),
+  schema: z.object({ title: z.string(), description: z.string() }),
+});
+
+export const collections = { writing, exhibitions, photos, shop };

@@ -1,0 +1,192 @@
+---
+// A page of the shop to read: the terms or the privacy policy. Paper, like the
+// page of a photograph, but it scrolls like any page and shares no styles with the wall.
+import { getEntry } from 'astro:content';
+import '@fontsource-variable/albert-sans/index.css';
+import Head from '../Head.astro';
+import Arrow from './Arrow.astro';
+import { GALLERY, SHOP_TEXTS } from '../../lib/gallery';
+
+interface Props {
+  id: (typeof SHOP_TEXTS)[number];
+}
+const { id } = Astro.props;
+const text = await getEntry('shop', id);
+if (!text?.rendered) throw new Error(`Gallery: there is no src/content/shop/${id}.md`);
+
+// [In brackets] stands for a word still to be filled in. A link has its address right after.
+const gap = text.body?.match(/\[[^\]]+\](?!\()/);
+if (gap && import.meta.env.PROD) throw new Error(`Gallery: ${id}.md still has ${gap[0]} to fill in`);
+
+// {address} stands for the shop's address, which is on the page and not in this
+// repository. The deploy gets it from a secret on GitHub and cannot do without it.
+const { SHOP_ADDRESS: address = '[address]' } = process.env;
+if (!address.trim()) throw new Error('Gallery: SHOP_ADDRESS is empty');
+const html = text.rendered.html.replaceAll('{address}', address.trim().replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`));
+
+const { title, description } = text.data;
+---
+
+<!doctype html>
+<html lang="sv">
+  <head>
+    <Head title={title} description={description} themeColor="#f8f5ec" noindex />
+  </head>
+  <body>
+    <a class="back" href={GALLERY} lang="en"><Arrow /><span>Back to the gallery</span></a>
+    <main>
+      <h1>{title}</h1>
+      <Fragment set:html={html} />
+    </main>
+  </body>
+</html>
+
+<script>
+  // Opened from a photograph: go back to it, with the size that was picked.
+  const back = document.querySelector<HTMLAnchorElement>('.back')!;
+  if (document.referrer.startsWith(back.href)) {
+    back.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      history.back();
+    });
+  }
+</script>
+
+<style is:global>
+  body {
+    margin: 0;
+    padding: 20px 22px 72px;
+    background: #f8f5ec;
+    color: #1f2220;
+    color-scheme: light;
+    font: 17px/1.55 'Albert Sans Variable', Avenir, 'Segoe UI', sans-serif;
+  }
+
+  main {
+    max-width: 640px;
+    margin: 44px auto 0;
+  }
+
+  h1 {
+    margin: 0 0 32px;
+    font-weight: 500;
+    font-size: clamp(32px, 5vw, 40px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    margin: 32px 0 6px;
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.35;
+    scroll-margin-top: 24px;
+  }
+
+  p,
+  ul {
+    margin: 0 0 14px;
+  }
+
+  ul {
+    padding-left: 20px;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 3px solid #1d5fd1;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 46px;
+    margin-left: -8px;
+    padding: 0 20px 0 8px;
+    border-radius: 23px;
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    background: #e6e2d6;
+  }
+
+  .back svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  table {
+    width: 100%;
+    margin: 0 0 18px;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  th,
+  td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid #d5d2c6;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+  }
+
+  th:first-child {
+    width: 29%;
+  }
+
+  /* On a phone each row of the table is a small list, and the lines say what they are. */
+  @media (max-width: 600px) {
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      padding: 12px 0;
+      border-bottom: 1px solid #d5d2c6;
+    }
+
+    td {
+      padding: 0 0 3px;
+      border: 0;
+    }
+
+    td:first-child {
+      font-weight: 600;
+    }
+
+    td:nth-child(3)::before {
+      content: 'Rättslig grund: ';
+    }
+
+    td:nth-child(4)::before {
+      content: 'Sparas: ';
+    }
+  }
+</style>

@@ -5,6 +5,9 @@ const ON_NOW = 'winter-2027';
 
 export const GALLERY = '/gallery/';
 
+/** The pages of the shop, each a text in src/content/shop with an address under /gallery/. */
+export const SHOP_TEXTS = ['terms', 'privacy'] as const;
+
 /** How many words fit on the wall of an introduction, on the smallest phones too. */
 const MOST_WORDS = { exhibition: 100, series: 80 };
 
@@ -96,6 +99,8 @@ export async function getExhibition(): Promise<Exhibition> {
   const ids = [...photos, ...series].map((piece) => piece.id);
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twice) throw new Error(`Gallery: "${twice}" hangs twice in ${ON_NOW}.yaml`);
+  const taken = SHOP_TEXTS.find((id) => ids.includes(id));
+  if (taken) throw new Error(`Gallery: /gallery/${taken}/ is a page of the shop, so nothing on the wall can be called "${taken}"`);
 
   const { title, dates, words, note } = exhibition.data;
   for (const [i, text] of [{ title, words }, ...series].entries()) {

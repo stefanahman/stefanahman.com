@@ -41,7 +41,10 @@ jobs:
             type=sha,format=short
 
       - uses: docker/build-push-action@v6
+        env:
+          SHOP_ADDRESS: ${{ secrets.SHOP_ADDRESS }}
         with:
+          secret-envs: shop_address=SHOP_ADDRESS
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}

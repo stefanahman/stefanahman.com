@@ -3,7 +3,7 @@
 // on the right. The two halves are siblings, so each can slide in its own pane.
 import { render } from 'astro:content';
 import Frame from './Frame.astro';
-import { cm, kr, SHAPES, type Photo } from '../../lib/gallery';
+import { cm, GALLERY, kr, SHAPES, type Photo } from '../../lib/gallery';
 
 interface Props {
   photo: Photo;
@@ -75,6 +75,11 @@ const finishes = [
       </div>
     </fieldset>
     <a class="order" href={start.link}>Order print, <span class="price">{kr(start.price)}</span></a>
-    <p class="quiet terms">Matte fine art paper, printed to order. Sold without a frame. VAT and delivery in Sweden included.</p>
+    <p class="quiet terms">Matte fine art paper, printed to order. Sold without a frame, paid by card, delivered only in Sweden. VAT and delivery included.</p>
+    <p class="quiet links">
+      <a href={`${GALLERY}terms/`} hreflang="sv">Terms and returns</a>
+      <a href={`${GALLERY}terms/#contact`} hreflang="sv">Contact</a>
+      <a href={`${GALLERY}privacy/`} hreflang="sv">Privacy</a>
+    </p>
   </div>
 )}
