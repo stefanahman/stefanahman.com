@@ -17,7 +17,19 @@ Posts live in `src/content/writing/` as `.md`, or `.mdx` when using components (
 
 The words we use on the page: the **gallery** is the whole place, an **exhibition** is one show in it, with a title, an introduction and dates, and a **series** is four photographs in an exhibition that belong together and open on a wall of their own. That wall is `.room` in the code, and never "room" to a visitor.
 
-Photographs are web copies, at most 1600 px on the long side, cropped to 3:2, 4:5 or square (the frames in `src/assets/gallery/` exist in those shapes). Every picture in that folder exists as AVIF and as WebP, for browsers without AVIF: change both. The repo is public: never commit a print-size original. A payment link charges the price it was made with, so a new price needs new links.
+Photographs are wall copies, at most 1200 px on the long side, cropped to 3:2, 4:5 or square (the frames in `src/assets/gallery/` exist in those shapes). Every picture in that folder exists as AVIF and as WebP, for browsers without AVIF: change both. A payment link charges the price it was made with, so a new price needs new links.
+
+The original of a photograph is the file Stefan exports from Lightroom into his Drive folder "Gallery". It stays there, and the print lab gets it as it is. The repo is public: never commit an original. `pnpm wall-copy` makes the wall copy from it, on any machine with this repo:
+
+```sh
+rclone lsf gallery:                                # on Steflix; elsewhere, fetch the file from Drive by hand
+rclone copyto "gallery:<file>" "/tmp/<file>"
+pnpm wall-copy "/tmp/<file>" winter-2027/<name>    # writes the .jpg, and says what it cropped
+```
+
+`gallery:` works once Steflix is set up for it: steflix-stacks, `automation/claude-remote/README.md`, "The Gallery folder". Drive can hold a name twice, as after a second export, and `copyto` then takes one of the two without a word: when `lsf` shows that, ask Stefan to delete the wrong one first.
+
+Look at the copy, and show it to Stefan before you push: a pushed branch is public, and a merge to main puts it on the wall. A drone photograph of land in Sweden also needs a permit from Lantmäteriet (spridningstillstånd) before it is published, unless an exception holds (https://www.lantmateriet.se/sv/spridningstillstand/undantag/), so ask Stefan which it is first.
 
 To open a new exhibition, add its files and set `ON_NOW` in `src/lib/gallery.ts`. The build fails when something that hangs is missing a file or a link, or when an introduction is too long for its wall. The signature under it is `src/assets/gallery/signature.svg`. It is the draft Stefan chose, drawn by Claude, until there is a picture of the one from his own hand. Its shape is 3 to 1 (`aspect-ratio` on `.signature`), and the page only uses its outline, so the colour comes from the text. The header with the name and the title stays away at the introduction and fades in on the way to the first photograph. How the title looks follows the theme of the photographs: Winter has the calm one, two lines alike, the second in the warm tone of the frames (`--second`). Hints are small letters on the wall and never look like buttons.
 
