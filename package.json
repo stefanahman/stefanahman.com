@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "cv:offline": "astro build && node scripts/cv-offline.mjs",
+    "wall-copy": "node scripts/wall-copy.mjs",
     "check": "astro check",
     "test": "node --test profile/*.test.mjs scripts/*.test.mjs evals/*.test.mjs fit/*.test.mjs fit/worker/*.test.mjs",
     "fit": "op run --env-file=evals/secrets.op -- node fit/server.mjs",
