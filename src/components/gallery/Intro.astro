@@ -3,7 +3,7 @@
 // words about what hangs behind it, and a signature. Tapped, you move closer to
 // read it: gallery.ts puts a copy in #near, drawn larger by --near.
 import type { ImageMetadata } from 'astro';
-import Signature from '../../assets/gallery/signature.svg';
+import signature from '../../assets/gallery/signature.svg?url';
 
 interface Props {
   title: string;
@@ -52,7 +52,7 @@ const longest = Math.max(title.length < 13 ? title.length * 0.85 : 0, ...`${titl
       <i class="air"></i>
       <div class="words">{words.map((paragraph) => <p>{paragraph}</p>)}</div>
       <div class="end">
-        <Signature class="signature" role="img" aria-label="Signed by Stefan Åhman" />
+        <span class="signature" role="img" aria-label="Signed by Stefan Åhman" style={`mask-image: url(${signature}); -webkit-mask-image: url(${signature})`}></span>
         <span class="hint" aria-hidden="true"></span>
       </div>
     </div>

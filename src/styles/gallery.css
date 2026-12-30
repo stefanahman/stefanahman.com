@@ -297,10 +297,15 @@ header span {
   margin-top: 0.5em;
 }
 
+/* The drawing is a file of its own, loaded once, and takes the colour of the text. */
 .signature {
   display: block;
-  height: 2.4em;
-  margin-left: -0.15em;
+  height: 2.9em;
+  aspect-ratio: 3;
+  background: currentColor;
+  forced-color-adjust: none;
+  -webkit-mask: left / contain no-repeat;
+  mask: left / contain no-repeat;
 }
 
 /* What the whole wall does when you tap it, in small letters on the wall. */
@@ -327,10 +332,6 @@ header span {
   .closer:hover ~ .page .hint {
     opacity: 1;
   }
-}
-
-.signature path {
-  fill: currentColor;
 }
 
 /* Its light goes down when you walk on. Down to its lower edge and not on the
